@@ -2,7 +2,7 @@
 name: poster-design
 description: >
   Event posters, promotional flyers, and announcement pieces for print or digital display,
-  via Gemini 3.1 Flash image generation (default) or HTML/CSS. Covers print specs (bleed,
+  via AI image generation (default) or HTML/CSS. Covers print specs (bleed,
   300 DPI, CMYK), composition frameworks, typography hierarchy, and backgrounds. Use when the
   piece is a standalone portrait/landscape poster or flyer; for feed posts use
   social-media-graphic, for web/email banners use banner-design.
@@ -14,7 +14,7 @@ license: MIT
 
 # Poster Design
 
-Create striking posters for events, promotions, announcements, and product launches. Default output is a Gemini-generated image at the right ratio and resolution; use HTML/CSS/SVG when copy is dense or must stay editable, then render to PNG/PDF.
+Create striking posters for events, promotions, announcements, and product launches. Default output is an AI-generated image at the right ratio and resolution; use HTML/CSS/SVG when copy is dense or must stay editable, then render to PNG/PDF.
 
 ---
 
@@ -26,11 +26,12 @@ Create striking posters for events, promotions, announcements, and product launc
 
 ---
 
-## Gemini Image Generation Path
+## AI Image Generation Path
 
 Pipeline/CLI: `image-generation`. Prompt craft, cropping, and text-overlay fallback: `graphic-design` Step 3.
 
-1. Pick the Gemini ratio from the Step 2 table; use `--size 4K` for print, `2K` for digital
+1. Pick the ratio from the Step 2 table; generate at `--size 2K`, then for print finish the approved poster with `--upscale --size 4K` (or `8K` for 18 x 24in and up)
+   - If the client will edit copy later (dates, venues change), generate with `--svg`: the text comes back as editable `<text>` layers
 2. Ask for margins: "keep all text at least 5% inside every edge" -- protects the trim and bleed
 3. Read the output PNG: check event name, date, time, venue, price, and URL character by character -- a wrong date ruins a poster. Fix one issue per follow-up turn; move fine print into a code overlay if it keeps garbling
 
@@ -46,7 +47,7 @@ Pipeline/CLI: `image-generation`. Prompt craft, cropping, and text-overlay fallb
 
 ### Standard Dimensions
 
-| Format | Print Size | Pixels @300 DPI (trim) | Gemini ratio | Use Case |
+| Format | Print Size | Pixels @300 DPI (trim) | Gen. ratio | Use Case |
 |--------|------------|-----------------------|--------------|----------|
 | A4 Portrait | 210 x 297mm | 2480 x 3508 | 2:3 or 3:4, then crop | Standard flyer |
 | A3 Portrait | 297 x 420mm | 3508 x 4961 | 2:3 or 3:4, then crop | Large poster |
@@ -61,10 +62,10 @@ Pipeline/CLI: `image-generation`. Prompt craft, cropping, and text-overlay fallb
 
 ### Print Specs
 
-- **Bleed:** extend background 3mm (metric) or 0.125in (US) past the trim on every side. A4 with bleed = 216 x 303mm = 2551 x 3579px @300 DPI. Crop Gemini output to the *bleed* size, not the trim size
+- **Bleed:** extend background 3mm (metric) or 0.125in (US) past the trim on every side. A4 with bleed = 216 x 303mm = 2551 x 3579px @300 DPI. Crop generated output to the *bleed* size, not the trim size
 - **Safe margin:** keep text and logos at least 3-5mm (0.125-0.25in) inside the trim
-- **Resolution:** 300 DPI at final size for handheld flyers; 150-200 DPI is fine for large posters viewed from 1m+. Gemini 4K tops out around 4K px on the long side -- enough for A4/Letter at ~300 DPI, ~200 DPI at A3/Tabloid; upscale or rebuild in vector/code for 18 x 24in and up
-- **Color:** Gemini and browsers output RGB. Ask the printer whether they accept RGB PDFs; if CMYK is required, convert with the printer's ICC profile (Pillow `ImageCms` or a layout tool) and re-check saturated blues/greens, which shift most
+- **Resolution:** 300 DPI at final size for handheld flyers; 150-200 DPI is fine for large posters viewed from 1m+. 4K output is ~5500 px on the long side -- enough for A3/Tabloid at ~300 DPI; Nano Banana 3 `--upscale --size 8K` reaches ~11000 px for large formats, or rebuild in vector/code
+- **Color:** image models and browsers output RGB. Ask the printer whether they accept RGB PDFs; if CMYK is required, convert with the printer's ICC profile (Pillow `ImageCms` or a layout tool) and re-check saturated blues/greens, which shift most
 - **Set DPI metadata:** `img.save("poster.png", dpi=(300, 300))` -- pixels, not metadata, determine quality
 - **Readable distance:** ~1 inch (25mm) of letter height per 10 feet (3m) of viewing distance for the headline
 

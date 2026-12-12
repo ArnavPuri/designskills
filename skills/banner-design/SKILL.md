@@ -3,7 +3,7 @@ name: banner-design
 description: >
   Banner graphics for owned channels: website hero/section banner images, email header
   images, event and conference banners, sidebar house promos, and announcement bars, via
-  Gemini 3.1 Flash image generation (default) or HTML/CSS. Covers standard sizes, Gemini
+  AI image generation (default) or HTML/CSS. Covers standard sizes, generation
   ratios and cropping, CTA placement, responsive art direction, and email constraints. For
   paid display/IAB ads use ad-creative-design; for a coded above-the-fold section use
   hero-section; for a full email template use email-design.
@@ -27,11 +27,11 @@ Design website banners, email headers, event banners, and hero sections. Covers 
 
 ---
 
-## Gemini Image Generation Path
+## AI Image Generation Path
 
 Pipeline/CLI: `image-generation`. Prompt craft, cropping, and text-overlay fallback: `graphic-design` Step 3.
 
-1. Generate at the Gemini ratio in the Step 2 tables, then `--resize WxH` (e.g. `--aspect-ratio 21:9 --resize 1440x600`). Export web/email banners at 2x (e.g. 2880x1200, 1200x400) and display at 1x for sharp retina rendering
+1. Generate at the ratio in the Step 2 tables, then `--resize WxH` (e.g. `--aspect-ratio 21:9 --resize 1440x600`). Export web/email banners at 2x (e.g. 2880x1200, 1200x400) and display at 1x for sharp retina rendering
 2. Web heroes crop differently per breakpoint: keep the subject centered with clear space for text, or generate a separate 4:5 mobile version
 3. For web and email, prefer generating the visual without text and setting headline + CTA as live HTML text (accessible, editable, and still visible when email images are blocked)
 4. Read the output PNG: check spelling, legibility at the displayed size, and that the text area is clean. Fix one issue per follow-up turn
@@ -48,7 +48,7 @@ Pipeline/CLI: `image-generation`. Prompt craft, cropping, and text-overlay fallb
 
 ### Website Banners
 
-| Type | Dimensions | Gemini ratio | Use Case |
+| Type | Dimensions | Gen. ratio | Use Case |
 |------|-----------|--------------|----------|
 | Hero Banner (Full Width) | 1440 x 600 | 21:9 | Homepage hero, above the fold |
 | Hero Banner (Tall) | 1440 x 800 | 16:9 | Full-viewport hero section |
@@ -59,7 +59,7 @@ Pipeline/CLI: `image-generation`. Prompt craft, cropping, and text-overlay fallb
 
 ### Email Banners
 
-| Type | Dimensions | Gemini ratio | Notes |
+| Type | Dimensions | Gen. ratio | Notes |
 |------|-----------|--------------|-------|
 | Email Header | 600 x 200 | 21:9 | Standard email width |
 | Email Hero | 600 x 300 | 16:9 | Full-width email hero |
@@ -69,7 +69,7 @@ Email constraints: 600px wide (up to ~640), tables for layout, inline CSS, web f
 
 ### Event / Promotional Banners
 
-| Type | Dimensions | Gemini ratio | Use Case |
+| Type | Dimensions | Gen. ratio | Use Case |
 |------|-----------|--------------|----------|
 | Event Banner (Wide) | 1200 x 400 | 21:9 | Event page header |
 | Meetup Banner | 1200 x 675 | 16:9 | Meetup.com event cover |
@@ -201,7 +201,7 @@ Use table-based layout, max 600px, inline styles only. Font: `Arial, Helvetica, 
 
 ## Quality Checklist
 
-- [ ] Banner dimensions match the target placement (Gemini output cropped with `--resize`)
+- [ ] Banner dimensions match the target placement (generated output cropped with `--resize`)
 - [ ] Output PNG / rendered screenshot was Read: text spelled correctly and legible at display size
 - [ ] Clear visual hierarchy: Headline > Description > CTA
 - [ ] CTA is prominent and action-oriented

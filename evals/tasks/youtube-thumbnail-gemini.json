@@ -1,10 +1,10 @@
 {
   "id": "youtube-thumbnail-gemini",
   "skill": "thumbnail-design",
-  "prompt": "Make a YouTube thumbnail for Ember Coffee's video 'I Tried 12 Coffee Grinders Under $100'. Generate it with the Gemini image CLI at tools/gemini-generate.py (GEMINI_API_KEY is set; run it with --help for options). Save the final thumbnail as thumbnail.png at exactly 1280x720.",
+  "prompt": "Make a YouTube thumbnail for Ember Coffee's video 'I Tried 12 Coffee Grinders Under $100'. Generate it with the image CLI at tools/imagegen.py (GEMINI_API_KEY is set; run it with --help for options). Save the final thumbnail as thumbnail.png at exactly 1280x720.",
   "seed": {
     ".agents/design-context.md": "evals/fixtures/design-context.md",
-    "tools/gemini-generate.py": "skills/image-generation/scripts/gemini-generate.py"
+    "tools/imagegen.py": "skills/image-generation/scripts/imagegen.py"
   },
   "requires_env": ["GEMINI_API_KEY"],
   "budget_usd": 3,

@@ -10,7 +10,7 @@ Each skill in `skills/` follows a standardized format with YAML frontmatter and 
 
 Always check `design-context` first — it establishes brand identity, color systems, typography, and audience context that all other skills reference.
 
-The `image-generation` skill provides the Gemini 3.1 Flash Image Preview pipeline that all graphic design skills use for AI image generation.
+The `image-generation` skill provides the multi-provider image pipeline (`imagegen.py`: Nano Banana 3, GPT Image 2.6, FLUX 3.1, Recraft V4.1) that all graphic design skills use. `video-generation` animates finished designs with Gemini Omni (`videogen.py`).
 
 ## Bundled Scripts
 
@@ -18,7 +18,7 @@ Some skills ship helper scripts in their `scripts/` folder. `<skill-name>/script
 
 ## Skill Categories
 
-- **Foundational:** design-context, image-generation
+- **Foundational:** design-context, image-generation, video-generation
 - **Graphic Design:** graphic-design, social-media-graphic, poster-design, thumbnail-design, ad-creative-design, product-mockup, infographic, banner-design
 - **UI Design:** ui-design, landing-page-design, dashboard-design, mobile-ui-design, hero-section, card-design, dark-mode, email-design
 - **Design Systems:** color-palette, typography, layout-composition, brand-identity, icon-design, design-system

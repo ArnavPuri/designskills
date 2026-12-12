@@ -3,7 +3,7 @@ name: social-media-graphic
 description: >
   Organic social media graphics (posts, stories, carousels, profile headers/covers) sized for
   Instagram, X/Twitter, LinkedIn, Facebook, Pinterest, and TikTok, with platform safe zones.
-  Defaults to Gemini 3.1 Flash image generation; HTML/CSS for templated carousels. Use for
+  Defaults to AI image generation; HTML/CSS for templated carousels. Use for
   unpaid feed content; for paid ads use ad-creative-design, for website/email banners use
   banner-design, for YouTube thumbnails and OG images use thumbnail-design.
   Trigger phrases: "create a social media post", "design an Instagram graphic",
@@ -14,7 +14,7 @@ license: MIT
 
 # Social Media Graphic Design
 
-Generate platform-perfect social media graphics with correct dimensions, safe zones, and platform-specific design patterns. Default output is a Gemini-generated PNG cropped to exact platform pixels; use HTML/CSS (Step 8) for multi-slide carousels with shared templates or copy-heavy posts.
+Generate platform-perfect social media graphics with correct dimensions, safe zones, and platform-specific design patterns. Default output is an AI-generated PNG cropped to exact platform pixels; use HTML/CSS (Step 8) for multi-slide carousels with shared templates or copy-heavy posts.
 
 ---
 
@@ -26,15 +26,17 @@ Generate platform-perfect social media graphics with correct dimensions, safe zo
 
 ---
 
-## Gemini Image Generation Path
+## AI Image Generation Path
 
 Pipeline/CLI: `image-generation`. Prompt craft, cropping, and text-overlay fallback: `graphic-design` Step 3.
 
-1. Generate at the Gemini ratio from the table below; crop to exact pixels with `--resize WxH`
-2. Tell Gemini where the safe zone is ("keep all text in the middle 70% vertically") -- it can't see platform UI
-3. Read the output PNG: check every word's spelling, legibility at phone-feed size, and the Step 3 safe zones; fix one issue per follow-up turn
+1. Generate at the ratio from the table below; crop to exact pixels with `--resize WxH`
+2. Name the format, not the platform: "a 4:5 portrait graphic", not "an Instagram post" -- platform names make models draw the app's interface (likes, handles) around the design
+3. Tell the model where the safe zone is ("keep all text in the middle 70% vertically") -- it can't see platform UI
+4. Reels and animated posts: make and approve the still here first, then animate it with `video-generation` (`--first-frame`, 9:16)
+5. Read the output PNG: check every word's spelling, legibility at phone-feed size, and the Step 3 safe zones; fix one issue per follow-up turn
 
-| Target | Gemini `--aspect-ratio` | `--resize` |
+| Target | `--aspect-ratio` | `--resize` |
 |--------|------------------------|-----------|
 | IG/FB/LinkedIn square | 1:1 | 1080x1080 |
 | IG/FB/LinkedIn portrait | 4:5 | 1080x1350 |
@@ -380,7 +382,7 @@ For multi-slide carousels, maintain consistency:
 
 ## Step 8: Code Output Path
 
-When using code instead of Gemini, generate a self-contained HTML file. Include:
+When using code instead of AI generation, generate a self-contained HTML file. Include:
 
 1. Correct `width` and `height` on the canvas element
 2. Google Fonts loaded via `<link>` tag
@@ -398,7 +400,7 @@ Include a comment in the output:
      Or DevTools > Cmd+Shift+P > "Capture node screenshot" -->
 ```
 
-After exporting, Read the PNG and check it the same way as a Gemini output.
+After exporting, Read the PNG and check it the same way as a generated image.
 
 ---
 

@@ -38,7 +38,17 @@ Before building a brand identity, check for existing design context:
 
 Use simple geometric SVG marks (48x48 viewBox, rounded rect + inner shape). For CSS-only marks: `display: grid; place-items: center` on a colored rounded square, `::after` pseudo-element for the inner shape.
 
-Ship final logos as SVG with text converted to paths (or drawn as shapes) -- never depend on a web font or `<text>` inside a logo file. AI image generation (`image-generation` skill, Gemini) is useful for exploring concept directions and moodboards, but it produces raster images with unreliable lettering; redraw the chosen direction as clean SVG.
+Ship final logos as SVG with text converted to paths (or drawn as shapes) -- never depend on a web font or `<text>` inside a logo file.
+
+### AI-Assisted Logo Exploration
+
+Use `image-generation` to explore, then own the final geometry:
+1. **Explore marks as real vectors:** `imagegen.py --vector --variants 6 --colors "#hex1,#hex2" --prompt "Minimal geometric logo mark for [brand]: [the one idea]. Flat, 2 colors, no text, works at 16px"` (Recraft V4.1; needs `RECRAFT_API_TOKEN`). Without a Recraft key, explore with `--tier draft --variants 6` (raster) and redraw.
+2. **Moodboards and in-context mockups** (signage, packaging, merch) with Nano Banana 3, passing the chosen mark as `--image` so it isn't redrawn.
+3. **Clean up the pick:** read the SVG, cut it to the fewest paths, snap to a grid, set exact brand hexes, and run SVGO. Check it at 16px, 32px and 512px on light and dark.
+4. **Wordmarks are typeset, not generated:** AI lettering is unreliable. Set the name in the chosen typeface, adjust kerning, and convert to outlines.
+
+Tell the user AI-generated marks need a trademark clearance check before adoption.
 
 ---
 

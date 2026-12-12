@@ -1,8 +1,8 @@
 ---
 name: product-mockup
 description: >
-  Product mockups and showcases: photoreal product/packaging scenes via Gemini 3.1 Flash
-  image editing, and pixel-exact device frames (phone, laptop, browser) around real
+  Product mockups and showcases: photoreal product/packaging scenes via AI image
+  editing (Nano Banana 3, GPT Image, FLUX), and pixel-exact device frames (phone, laptop, browser) around real
   screenshots via HTML/CSS. Covers 3D CSS transforms, lifestyle staging, feature callouts,
   before/after, and e-commerce product shots. Use when the goal is presenting a product or
   UI itself; for a marketing graphic that merely includes a product use graphic-design,
@@ -17,8 +17,8 @@ license: MIT
 
 Create professional product mockups and showcases. Two paths:
 
-- **Gemini (default for physical products):** product photo + prompt -> photoreal staged scene, packaging, lifestyle shot
-- **HTML/CSS (default for app/web screenshots):** Gemini redraws UI and will alter text, icons, and layout, so wrap real screenshots in CSS device frames (Steps 3-9) and render to PNG. For a photoreal device scene, generate the scene with a blank screen, then composite the screenshot in code
+- **AI image editing (default for physical products):** product photo + prompt -> photoreal staged scene, packaging, lifestyle shot
+- **HTML/CSS (default for app/web screenshots):** image models redraw UI and will alter text, icons, and layout, so wrap real screenshots in CSS device frames (Steps 3-9) and render to PNG. For a photoreal device scene, generate the scene with a blank screen, then composite the screenshot in code
 
 ---
 
@@ -30,14 +30,16 @@ Create professional product mockups and showcases. Two paths:
 
 ---
 
-## Gemini Image Generation Path
+## AI Image Generation Path
 
 Pipeline/CLI: `image-generation`. Prompt craft, cropping, and text-overlay fallback: `graphic-design` Step 3.
 
 1. Pass the product photo with `--image product.png` and say "keep the product's shape, colors, label text, and logo exactly as in the reference"
 2. Ratio: 1:1 or 4:5 for e-commerce and social, 16:9 or 3:2 for web heroes; crop to exact pixels with `--resize WxH`
-3. Read the output PNG and compare it with the source photo: label text, logo, proportions, color, and part count must match. AI "improvements" to the product are defects. Fix one issue per follow-up turn
-4. Marketplace main images (e.g. Amazon) usually require a pure white #FFFFFF background, the product filling ~85% of the frame, and >=1000px on the longest side (1600+ for zoom) -- check the marketplace's current rules
+3. Model choice: Nano Banana 3 by default; GPT Image 2.6 Sunburst (`--provider openai`) when the edit must change only one thing, or FLUX 3.1 (`--provider flux`) for photoreal lifestyle scenes. For cut-outs on transparent backgrounds use `--transparent`; to swap a background behind an untouched product, mask it (`--mask`, white = background)
+4. Read the output PNG and compare it with the source photo: label text, logo, proportions, color, and part count must match. AI "improvements" to the product are defects. Fix one issue per follow-up turn
+5. Product video or 360° spin: approve the hero still first, then use `video-generation` with `--ref product.png` or `--first-frame hero.png`
+6. Marketplace main images (e.g. Amazon) usually require a pure white #FFFFFF background, the product filling ~85% of the frame, and >=1000px on the longest side (1600+ for zoom) -- check the marketplace's current rules
 
 ### Example Prompts
 
@@ -265,7 +267,7 @@ Pipeline/CLI: `image-generation`. Prompt craft, cropping, and text-overlay fallb
 - Brand colors from design-context used for stage/background
 - Multiple devices are properly scaled relative to each other
 - The overall composition draws attention to the product
-- Gemini output was Read and compared against the source product photo (label, logo, shape unchanged)
+- Generated output was Read and compared against the source product photo (label, logo, shape unchanged)
 - Screenshots in device frames are the real, unaltered UI and are not stretched (match the screen's aspect ratio)
 - Code output rendered to PNG (`node <graphic-design>/scripts/render.mjs mockup.html --size WxH --out mockup.png`) and the PNG Read before delivery
 - Code is self-contained HTML/CSS

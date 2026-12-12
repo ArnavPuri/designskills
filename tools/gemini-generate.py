@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Compatibility wrapper: the generator now ships inside the image-generation skill
-(skills/image-generation/scripts/gemini-generate.py) so it is available when skills are
-installed individually. All arguments are passed through unchanged."""
+"""Compatibility wrapper: the generator ships inside the image-generation skill as
+skills/image-generation/scripts/imagegen.py (multi-provider). This runs it pinned to Gemini,
+passing all arguments through."""
 
 import os
 import runpy

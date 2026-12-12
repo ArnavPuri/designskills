@@ -21,7 +21,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install google-genai Pillow
+          pip install Pillow
           npm install --no-save playwright axe-core
           npx playwright install --with-deps chromium
 

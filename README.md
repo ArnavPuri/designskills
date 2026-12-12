@@ -2,13 +2,31 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Design skills for Claude Code and AI agents — powered by Gemini 3.1 Flash Image Preview.**
+**Design skills for Claude Code and AI agents, built on the current frontier image and video models: Nano Banana 3, GPT Image 2.6, FLUX 3.1, Recraft V4.1 and Gemini Omni.**
 
-Skills that make AI agents produce professional-grade graphic design, UI design, and visual content. Give it a product image and a one-line prompt, and get an eye-catching graphic back. These skills encode expert design knowledge — composition, color theory, typography, prompt engineering — that results in 10x better visual output.
+29 skills that turn an agent into a working designer: brand context, composition, typography, color, platform specs and prompt craft, plus the tooling to generate, check and ship the result. Give it a product photo and a one-line brief and get a finished, on-brand graphic, an editable layered SVG, or an animated reel back.
 
-**Two output modes:**
-- **AI Image Generation** — Uses Gemini 3.1 Flash Image Preview to generate pixel-perfect graphics from prompts and reference images
-- **Code Generation** — Produces production-ready HTML/CSS/SVG for web-native, interactive graphics
+**Three output modes:**
+- **AI image generation**: one CLI (`imagegen.py`) that routes each job to the best model you have a key for. It covers text-to-image, editing with up to 14-16 references, masked edits, transparent PNGs, layered SVG with editable text, true vector logos, and 4K/8K upscaling
+- **AI video generation**: `videogen.py` animates a finished design into a 3-15 s clip with sound
+- **Code generation**: production HTML/CSS/SVG/React for interfaces and anything with exact numbers or long copy, rendered and checked before delivery
+
+## What's new in v2
+
+| | v1 | v2 |
+|-|----|----|
+| Image models | Gemini 3.1 Flash Image Preview only | Nano Banana 3 / 2.1 / 2 Lite, GPT Image 2.6, FLUX 3.1, Recraft V4.1. Auto-routed by job and available keys |
+| Workflow | One-shot generation | **Explore → pick → finalize**: cheap draft variants with a numbered contact sheet the agent reviews, then a final on the best model, then upscale |
+| Editable output | Raster only | **Layered SVG** with real `<text>` elements; **true vector** logos and icons; **transparent** PNGs |
+| Video | None | New `video-generation` skill (Gemini Omni): animate posters, product spins, reels, logo reveals, with filmstrip review |
+| Dependencies | `google-genai` SDK | None beyond the Python standard library (Pillow optional) |
+| Handoff | | Pushes to Figma when a Figma MCP server is connected |
+
+Model IDs and capabilities were checked against provider docs and the live Gemini API in December 2026. See [VERSIONS.md](VERSIONS.md).
+
+![v2 capabilities: editable SVG poster, multi-turn edit, image-to-video](docs/showcase/v2/capabilities.jpg)
+
+<sub>Unedited outputs from the v2 test run, one attempt each, Nano Banana 3 / 2.1 and Gemini Omni. Left: a layered SVG whose 18 text elements are editable. Middle: one `--then` turn changed only the background. Right: frames from the poster animated and then extended.</sub>
 
 ## Skills
 
@@ -17,7 +35,8 @@ Skills that make AI agents produce professional-grade graphic design, UI design,
 | Skill | Description |
 |-------|-------------|
 | `design-context` | Establish brand identity, style, and audience context for all other skills |
-| `image-generation` | Gemini 3.1 Flash Image Preview pipeline — text-to-image, image editing, multi-turn refinement |
+| `image-generation` | Multi-model pipeline: model routing, explore-then-finalize, editing, transparent/SVG/vector output, upscaling |
+| `video-generation` | Short AI video clips with sound: animate a design, product spins, reels, logo reveals |
 
 ### Graphic Design
 
@@ -87,9 +106,12 @@ Same prompt, same brand context, same tools. The only difference is whether the 
 ### Prerequisites
 
 ```bash
-# AI image generation
-pip install google-genai Pillow
-export GEMINI_API_KEY="your-api-key"
+# AI image and video generation: set one or more (Gemini is the default and covers video)
+pip install Pillow                      # optional: exact resizing, contact sheets
+export GEMINI_API_KEY="..."             # Nano Banana 3 / 2.1 / 2 Lite, Gemini Omni video
+export OPENAI_API_KEY="..."             # GPT Image 2.6 (optional)
+export BFL_API_KEY="..."                # FLUX 3.1 (optional)
+export RECRAFT_API_TOKEN="..."          # Recraft V4.1 vector (optional)
 
 # Rendering, screenshots, and design audits (HTML -> PNG, critique capture)
 npm i -D playwright && npx playwright install chromium
@@ -98,7 +120,7 @@ npm i -D playwright && npx playwright install chromium
 ### Using npx (recommended)
 
 ```bash
-# Install all 28 skills
+# Install all 29 skills
 npx skills add ArnavPuri/designskills
 
 # Install specific skills only
@@ -141,9 +163,23 @@ Start by establishing design context, then invoke a specific skill:
 
 The agent will:
 1. Load brand context (colors, fonts, style)
-2. Craft an optimized Gemini prompt with your brand parameters
-3. Generate the graphic using Gemini 3.1 Flash Image Preview with your product image
-4. Deliver a polished, on-brand graphic
+2. Pick the model for the job and write a structured prompt with your brand hexes and exact copy
+3. Explore a few cheap drafts if the brief is open, review the contact sheet, and pick a direction
+4. Generate the final with your product image as a reference, at the right ratio and exact pixel size
+5. Look at the result, check spelling, colors, contrast and crop, fix what's wrong, and deliver
+
+**More examples:**
+
+```
+> /poster-design Poster for our March 4-8 design week. Keep it editable, the venue may change.
+  (generates a layered SVG: the dates and venue are real text you can edit)
+
+> /brand-identity Explore six logo mark directions for "Fox & Fern", a plant shop.
+  (true vector SVGs with your palette locked, then cleans up the pick)
+
+> /video-generation Turn poster.png into a 6 second vertical reel for Instagram.
+  (animates your approved design and reviews the clip frame by frame)
+```
 
 The `design-context` skill stores brand parameters that all other skills reference, ensuring consistency across every asset you generate.
 
@@ -153,7 +189,8 @@ Skills bundle the scripts they use in `skills/<name>/scripts/`, so they come alo
 
 | Script | What it does |
 |--------|-------------|
-| `image-generation/scripts/gemini-generate.py` | Gemini text-to-image and editing: reference images, aspect ratio, resolution, exact-pixel `--resize`, multi-turn `--then` |
+| `image-generation/scripts/imagegen.py` | Multi-provider image generation and editing: model tiers, `--variants` + contact sheet, references, masks, `--transparent`, `--svg`, `--vector`, `--upscale`, `--search`, exact `--resize`, multi-turn `--then`, `--dry-run` with cost estimate |
+| `video-generation/scripts/videogen.py` | Gemini Omni video: text/image-to-video, first and last frames, references, `--then` extensions, `--frames` filmstrip for review |
 | `image-generation/scripts/export-sizes.py` | One master image to every platform size (social, ads, video presets) with focal-point cropping |
 | `graphic-design/scripts/render.mjs` | HTML to exact-size PNG/PDF; waits for fonts, warns on clipped content |
 | `design-critique/scripts/audit.mjs` | Screenshots at 3 widths plus dark mode, and measurements: contrast, overflow, tap targets, alt text, headings, axe-core |
@@ -164,9 +201,9 @@ Skills bundle the scripts they use in `skills/<name>/scripts/`, so they come alo
 
 `evals/` measures whether the skills work: static consistency checks, a skill-routing eval (does each request load the right skill?), and end-to-end task evals that run headless Claude Code and grade the output with rendered audits and an optional rubric judge. See [evals/README.md](evals/README.md).
 
-## Glittr Integration
+## Editable Output and Glittr
 
-Future releases will support [Glittr](https://useglittr.com) for editable design output. This will allow you to take AI-generated designs and refine them in a visual editor, bridging the gap between AI generation and manual polish.
+Editable output is here: `--svg` returns layered SVGs with real text, `--vector` returns clean vector paths, and UI and design-system skills hand off to Figma when its MCP server is connected. Future releases will add [Glittr](https://useglittr.com) for refining AI-generated designs in a visual editor.
 
 ## Contributing
 

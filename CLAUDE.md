@@ -10,15 +10,16 @@ A collection of AI agent skills for graphic design and UI design. Skills are Mar
 
 - `skills/[skill-name]/SKILL.md` — each skill lives in its own directory under `skills/`
 - `design-context` is the foundational skill — all other skills reference it for brand/style context
-- `image-generation` provides the Gemini 3.1 Flash Image Preview pipeline for AI image generation
+- `image-generation` provides the multi-provider image pipeline (`imagegen.py`: Gemini Nano Banana, OpenAI GPT Image, FLUX, Recraft); `video-generation` provides AI video (`videogen.py`, Gemini Omni)
 - `skills/[skill-name]/scripts/` — helper scripts bundled with the skill that uses them (so they ship with `npx skills add`). Skills refer to them as `<skill-name>/scripts/file`, meaning that skill's directory:
-  - `image-generation/scripts/gemini-generate.py` (Gemini CLI), `export-sizes.py` (one master → platform sizes)
+  - `image-generation/scripts/imagegen.py` (multi-provider image CLI; `gemini-generate.py` is a compat wrapper), `export-sizes.py` (one master → platform sizes)
+  - `video-generation/scripts/videogen.py` (Gemini Omni video CLI)
   - `graphic-design/scripts/render.mjs` (HTML → exact-size PNG/PDF), `design-critique/scripts/audit.mjs` (screenshots + measurements)
   - `design-context/scripts/contrast.py` (WCAG checks), `color-palette/scripts/palette.py` (OKLCH scales)
-- `tools/gemini-generate.py` — compatibility wrapper for the generator above
+- `tools/gemini-generate.py` — compatibility wrapper that runs `imagegen.py` pinned to Gemini
 - `evals/` — static checks, skill-routing eval, end-to-end task evals (see `evals/README.md`); `tests/` — script unit tests
 - Skills save persistent context to `.agents/design-context.md`
-- Five categories: Foundational (2), Graphic Design (8), UI Design (8), Design Systems (6), Process (4)
+- Five categories: Foundational (3), Graphic Design (8), UI Design (8), Design Systems (6), Process (4)
 
 ## Validation
 
@@ -43,8 +44,9 @@ Each `SKILL.md` requires:
 ## Key Conventions
 
 - Skill names are lowercase with hyphens, must match their directory name exactly
-- Two output modes: AI image generation (Gemini 3.1 Flash) and code generation (HTML/CSS/SVG/React)
-- Graphic design skills default to Gemini image generation (except `infographic` and anything with exact numbers or long copy, which default to code); UI skills generate code
+- Three output modes: AI image generation (`imagegen.py`), AI video generation (`videogen.py`), and code generation (HTML/CSS/SVG/React)
+- Model IDs live in `imagegen.py` (`KNOWN_MODELS`, `DEFAULT_MODELS`); `evals/static_checks.py` fails if a skill names a model the script doesn't know. When providers ship new models, update the script first, then the skills' reference tables
+- Graphic design skills default to AI image generation (except `infographic` and anything with exact numbers or long copy, which default to code); UI skills generate code
 - The `design-context` skill stores brand parameters that all other skills consume for consistency
-- Gemini API requires `GEMINI_API_KEY` env var and `pip install google-genai Pillow`
-- Future Glittr integration planned for editable design output
+- Generation needs at least one key: `GEMINI_API_KEY` (default; also video), `OPENAI_API_KEY`, `BFL_API_KEY` or `RECRAFT_API_TOKEN`. The scripts use only the standard library; Pillow is optional (resize, contact sheets)
+- Editable output: `--svg` (layered SVG with `<text>`), `--vector` (Recraft paths), Figma MCP handoff; future Glittr integration planned

@@ -1,8 +1,8 @@
 ---
 name: graphic-design
 description: >
-  Core graphic design skill for one-off visuals via Gemini 3.1 Flash image generation and/or
-  HTML/CSS/SVG code. Covers composition, color theory, typography, prompt crafting, exact-size
+  Core graphic design skill for one-off visuals via AI image generation (Nano Banana 3, GPT Image,
+  FLUX, Recraft) and/or HTML/CSS/SVG code. Covers composition, color theory, typography, prompt crafting, exact-size
   cropping, output verification, text-overlay fallback, and advanced CSS techniques. Use for
   general or custom-size graphics that don't fit a specific format; for platform formats prefer
   the sibling skill (social-media-graphic, poster-design, thumbnail-design, ad-creative-design,
@@ -16,7 +16,7 @@ license: MIT
 
 The primary skill for generating stunning visual graphics. Supports two output modes:
 
-1. **AI Image Generation** (default) — Uses Gemini 3.1 Flash Image Preview to generate pixel-perfect graphics from prompts and reference images
+1. **AI Image Generation** (default) — `imagegen.py` from `image-generation` picks the right frontier model (Nano Banana 3 by default; GPT Image, FLUX or Recraft when they fit better) and generates from prompts and reference images
 2. **Code Generation** — Produces production-ready HTML/CSS/SVG for web-native graphics
 
 Choose AI generation for social posts, posters, ads, and rich visuals. Choose code for interactive web graphics, animated elements, or when the output must be editable HTML.
@@ -64,7 +64,7 @@ Identify required elements:
 
 ---
 
-## Step 3: Gemini Image Generation Path (Default)
+## Step 3: AI Image Generation Path (Default)
 
 Use this path unless the output must be editable HTML, animated, or carry long/exact copy (then use Step 7). API and CLI details live in `image-generation`; this is the design layer. Fold in the composition, color, and typography decisions from Steps 4-6.
 
@@ -86,14 +86,14 @@ Exclude: [no borders, no clip art, no extra text]
 
 ### Pick a Supported Aspect Ratio, Then Crop to Exact Pixels
 
-Gemini only outputs `1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9, 1:4, 4:1, 1:8, 8:1` -- never put pixel sizes in the prompt and expect them honored. For any other target (1200x628, 300x250, A4), generate at the nearest ratio and let `--resize` center-crop + resize:
+`--aspect-ratio` takes `1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9, 1:4, 4:1, 1:8, 8:1` -- never put pixel sizes in the prompt and expect them honored. For any other target (1200x628, 300x250, A4), generate at the nearest ratio and let `--resize` center-crop + resize:
 
 ```bash
-python <image-generation>/scripts/gemini-generate.py --prompt-file prompt.txt --aspect-ratio 16:9 --size 2K \
+python <image-generation>/scripts/imagegen.py --prompt-file prompt.txt --aspect-ratio 16:9 --size 2K \
   --resize 1200x628 --output graphic.png
 ```
 
-- Tell Gemini to keep text and key subjects inside the area that survives the crop ("keep all text within the central 80%")
+- Tell the model to keep text and key subjects inside the area that survives the crop ("keep all text within the central 80%")
 - `--size 2K` for screen, `4K` for print or large placements
 - Several sizes from one master: generate once without `--resize`, then `python <image-generation>/scripts/export-sizes.py master.png --group social --out exports/` (presets for social, ads, video; `--focus x,y` keeps the subject in frame)
 
@@ -350,7 +350,7 @@ Use inline `<svg>` with `<filter>` for noise (`feTurbulence` + `feColorMatrix` +
 
 ## Step 8: Style-Specific Frameworks
 
-Starting points for the code path; for Gemini, translate the same cues into the prompt (see `image-generation` style patterns).
+Starting points for the code path; for AI generation, translate the same cues into the prompt (see `image-generation` style patterns).
 
 ```css
 /* Minimalist: single accent, generous whitespace, thin rules, max 2 colors + neutrals */
