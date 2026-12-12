@@ -2,7 +2,8 @@
 name: hero-section
 description: >
   Above-the-fold hero section patterns (centered, split, video, minimal typography),
-  background techniques, and LCP performance, with production-ready code. Use when the user
+  headline/CTA hierarchy, background techniques, and LCP performance, with production-ready
+  code. Load it before writing any hero markup, even a quick one. Use when the user
   asks to "create a hero", "build a hero section", "design above the fold", "make a hero
   banner", "landing page header", "build a homepage hero", or redesigns only the top of a
   page. For a whole multi-section marketing page use landing-page-design (which uses this

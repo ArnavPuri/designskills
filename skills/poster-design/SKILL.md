@@ -3,12 +3,13 @@ name: poster-design
 description: >
   Event posters, promotional flyers, and announcement pieces for print or digital display,
   via AI image generation (default) or HTML/CSS. Covers print specs (bleed,
-  300 DPI, CMYK), composition frameworks, typography hierarchy, and backgrounds. Use when the
+  300 DPI, CMYK), composition frameworks, typography hierarchy, backgrounds, and editable
+  layered-SVG output when text must stay changeable after delivery. Use when the
   piece is a standalone portrait/landscape poster or flyer; for feed posts use
   social-media-graphic, for web/email banners use banner-design.
   Trigger phrases: "design a poster", "create a flyer", "event poster",
   "promotional poster", "announcement design", "concert poster", "sale flyer",
-  "product launch poster".
+  "product launch poster", "editable poster", "poster as SVG".
 license: MIT
 ---
 

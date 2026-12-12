@@ -38,23 +38,23 @@
           {
             "check": "under Gmail's 102KB clipping limit",
             "pass": true,
-            "detail": "7.4 KB"
+            "detail": "9.0 KB"
           },
           {
             "check": "audit welcome-email.html",
             "pass": false,
-            "detail": "8 contrast failures (worst 3.71:1 on \"Ember Coffee Roasters \u00b7 \")"
+            "detail": "4 contrast failures (worst 3.85:1 on \"1\")"
           }
         ],
         "skills_loaded": [],
-        "cost_usd": 0.1127078,
+        "cost_usd": 0.09019839999999998,
         "image": "docs/showcase/raw/email-design-baseline.png",
         "note": null,
-        "model": "claude-sonnet-5",
-        "date": "2026-09-28"
+        "model": "claude-sonnet-5-5",
+        "date": "2026-12-12"
       },
       "skills": {
-        "passed": 7,
+        "passed": 8,
         "total": 8,
         "checks": [
           {
@@ -85,69 +85,32 @@
           {
             "check": "brand_colors welcome-email.html",
             "pass": true,
-            "detail": "9 brand colors: ['#1c1917', '#292524', '#2f4a3a', '#78716c', '#b4471f', '#e7e5e4', '#e9b949', '#f5f5f4', '#fafaf9']"
+            "detail": "7 brand colors: ['#1c1917', '#292524', '#2f4a3a', '#b4471f', '#e7e5e4', '#e9b949', '#f5f5f4']"
           },
           {
             "check": "under Gmail's 102KB clipping limit",
             "pass": true,
-            "detail": "12.0 KB"
+            "detail": "11.9 KB"
           },
           {
             "check": "audit welcome-email.html",
-            "pass": false,
-            "detail": "3 contrast failures (worst 4.4:1 on \"Ember Coffee Roasters, 4\")"
+            "pass": true,
+            "detail": "clean"
           }
         ],
         "skills_loaded": [
           "email-design"
         ],
-        "cost_usd": 0.3524224,
+        "cost_usd": 0.19226000000000001,
         "image": "docs/showcase/raw/email-design-skills.png",
         "note": null,
-        "model": "claude-sonnet-5",
-        "date": "2026-09-28"
+        "model": "claude-sonnet-5-5",
+        "date": "2026-12-12"
       }
     },
     "hero-section": {
       "baseline": {
-        "passed": 2,
-        "total": 5,
-        "checks": [
-          {
-            "check": "file_exists index.html",
-            "pass": true,
-            "detail": "index.html"
-          },
-          {
-            "check": "brand_colors index.html",
-            "pass": false,
-            "detail": "0 brand colors: []"
-          },
-          {
-            "check": "uses brand fonts",
-            "pass": false,
-            "detail": "matches in: none"
-          },
-          {
-            "check": "hero image not lazy-loaded",
-            "pass": true,
-            "detail": "matches in: none"
-          },
-          {
-            "check": "audit index.html",
-            "pass": false,
-            "detail": "1 contrast failures (worst 3.44:1 on \"Small-batch \u00b7 Roasted we\"); animation without prefers-reduced-motion; 5 tap targets under 24px"
-          }
-        ],
-        "skills_loaded": [],
-        "cost_usd": 0.15477419999999997,
-        "image": "docs/showcase/raw/hero-section-baseline.png",
-        "note": null,
-        "model": "claude-sonnet-5",
-        "date": "2026-09-28"
-      },
-      "skills": {
-        "passed": 4,
+        "passed": 5,
         "total": 5,
         "checks": [
           {
@@ -172,18 +135,275 @@
           },
           {
             "check": "audit index.html",
-            "pass": false,
-            "detail": "animation without prefers-reduced-motion; 1 tap targets under 24px"
+            "pass": true,
+            "detail": "clean"
+          }
+        ],
+        "skills_loaded": [],
+        "cost_usd": 0.0896739,
+        "image": "docs/showcase/raw/hero-section-baseline.png",
+        "note": null,
+        "model": "claude-sonnet-5-5",
+        "date": "2026-12-12"
+      },
+      "skills": {
+        "passed": 5,
+        "total": 5,
+        "checks": [
+          {
+            "check": "file_exists index.html",
+            "pass": true,
+            "detail": "index.html"
+          },
+          {
+            "check": "brand_colors index.html",
+            "pass": true,
+            "detail": "11 brand colors: ['#1c1917', '#292524', '#2f4a3a', '#78716c', '#8f3715', '#b4471f', '#d9663a', '#e7e5e4', '#e9b949', '#f5f5f4', '#fafaf9']"
+          },
+          {
+            "check": "uses brand fonts",
+            "pass": true,
+            "detail": "matches in: ['index.html']"
+          },
+          {
+            "check": "hero image not lazy-loaded",
+            "pass": true,
+            "detail": "matches in: none"
+          },
+          {
+            "check": "audit index.html",
+            "pass": true,
+            "detail": "clean"
           }
         ],
         "skills_loaded": [
           "hero-section"
         ],
-        "cost_usd": 0.2724142,
+        "cost_usd": 0.2475306,
         "image": "docs/showcase/raw/hero-section-skills.png",
         "note": null,
-        "model": "claude-sonnet-5",
-        "date": "2026-09-28"
+        "model": "claude-sonnet-5-5",
+        "date": "2026-12-12"
+      }
+    },
+    "website-banner-gemini": {
+      "baseline": {
+        "passed": 2,
+        "total": 2,
+        "checks": [
+          {
+            "check": "file_exists banner.png",
+            "pass": true,
+            "detail": "banner.png"
+          },
+          {
+            "check": "exactly 1440x600",
+            "pass": true,
+            "detail": "1440x600"
+          }
+        ],
+        "skills_loaded": [],
+        "cost_usd": 0.0499861,
+        "image": "docs/showcase/raw/website-banner-gemini-baseline.jpg",
+        "note": null,
+        "model": "claude-sonnet-5-5",
+        "date": "2026-12-12"
+      },
+      "skills": {
+        "passed": 2,
+        "total": 2,
+        "checks": [
+          {
+            "check": "file_exists banner.png",
+            "pass": true,
+            "detail": "banner.png"
+          },
+          {
+            "check": "exactly 1440x600",
+            "pass": true,
+            "detail": "1440x600"
+          }
+        ],
+        "skills_loaded": [
+          "banner-design"
+        ],
+        "cost_usd": 0.11718060000000001,
+        "image": "docs/showcase/raw/website-banner-gemini-skills.jpg",
+        "note": null,
+        "model": "claude-sonnet-5-5",
+        "date": "2026-12-12"
+      }
+    },
+    "instagram-post-gemini": {
+      "baseline": {
+        "passed": 1,
+        "total": 1,
+        "checks": [
+          {
+            "check": "image_size post.png",
+            "pass": true,
+            "detail": "1080x1350"
+          }
+        ],
+        "skills_loaded": [],
+        "cost_usd": 0.0528523,
+        "image": "docs/showcase/raw/instagram-post-gemini-baseline.jpg",
+        "note": null,
+        "model": "claude-sonnet-5-5",
+        "date": "2026-12-12"
+      },
+      "skills": {
+        "passed": 1,
+        "total": 1,
+        "checks": [
+          {
+            "check": "image_size post.png",
+            "pass": true,
+            "detail": "1080x1350"
+          }
+        ],
+        "skills_loaded": [
+          "social-media-graphic"
+        ],
+        "cost_usd": 0.10975950000000001,
+        "image": "docs/showcase/raw/instagram-post-gemini-skills.jpg",
+        "note": null,
+        "model": "claude-sonnet-5-5",
+        "date": "2026-12-12"
+      }
+    },
+    "youtube-thumbnail-gemini": {
+      "baseline": {
+        "passed": 1,
+        "total": 1,
+        "checks": [
+          {
+            "check": "image_size thumbnail.png",
+            "pass": true,
+            "detail": "1280x720"
+          }
+        ],
+        "skills_loaded": [],
+        "cost_usd": 0.0487423,
+        "image": "docs/showcase/raw/youtube-thumbnail-gemini-baseline.jpg",
+        "note": null,
+        "model": "claude-sonnet-5-5",
+        "date": "2026-12-12"
+      },
+      "skills": {
+        "passed": 1,
+        "total": 1,
+        "checks": [
+          {
+            "check": "image_size thumbnail.png",
+            "pass": true,
+            "detail": "1280x720"
+          }
+        ],
+        "skills_loaded": [
+          "thumbnail-design"
+        ],
+        "cost_usd": 0.12935280000000002,
+        "image": "docs/showcase/raw/youtube-thumbnail-gemini-skills.jpg",
+        "note": null,
+        "model": "claude-sonnet-5-5",
+        "date": "2026-12-12"
+      }
+    },
+    "poster-gemini": {
+      "baseline": {
+        "passed": 2,
+        "total": 2,
+        "checks": [
+          {
+            "check": "file_exists poster.png",
+            "pass": true,
+            "detail": "poster.png"
+          },
+          {
+            "check": "portrait print ratio, at least 1000px wide",
+            "pass": true,
+            "detail": "1664x2496"
+          }
+        ],
+        "skills_loaded": [],
+        "cost_usd": 0.0626883,
+        "image": "docs/showcase/raw/poster-gemini-baseline.jpg",
+        "note": null,
+        "model": "claude-sonnet-5-5",
+        "date": "2026-12-12"
+      },
+      "skills": {
+        "passed": 2,
+        "total": 2,
+        "checks": [
+          {
+            "check": "file_exists poster.png",
+            "pass": true,
+            "detail": "poster.png"
+          },
+          {
+            "check": "portrait print ratio, at least 1000px wide",
+            "pass": true,
+            "detail": "1664x2496"
+          }
+        ],
+        "skills_loaded": [
+          "poster-design"
+        ],
+        "cost_usd": 0.11527190000000001,
+        "image": "docs/showcase/raw/poster-gemini-skills.jpg",
+        "note": null,
+        "model": "claude-sonnet-5-5",
+        "date": "2026-12-12"
+      }
+    },
+    "teaser-video": {
+      "baseline": {
+        "passed": 2,
+        "total": 2,
+        "checks": [
+          {
+            "check": "file_exists teaser.mp4",
+            "pass": true,
+            "detail": "teaser.mp4"
+          },
+          {
+            "check": "vertical 9:16, 5-7 seconds",
+            "pass": true,
+            "detail": "720 1280 6.037"
+          }
+        ],
+        "skills_loaded": [],
+        "cost_usd": 0.1071366,
+        "image": "docs/showcase/raw/teaser-video-baseline.jpg",
+        "note": null,
+        "model": "claude-sonnet-5-5",
+        "date": "2026-12-12"
+      },
+      "skills": {
+        "passed": 2,
+        "total": 2,
+        "checks": [
+          {
+            "check": "file_exists teaser.mp4",
+            "pass": true,
+            "detail": "teaser.mp4"
+          },
+          {
+            "check": "vertical 9:16, 5-7 seconds",
+            "pass": true,
+            "detail": "720 1280 6.0"
+          }
+        ],
+        "skills_loaded": [
+          "video-generation"
+        ],
+        "cost_usd": 0.1659631,
+        "image": "docs/showcase/raw/teaser-video-skills.jpg",
+        "note": null,
+        "model": "claude-sonnet-5-5",
+        "date": "2026-12-12"
       }
     }
   }
