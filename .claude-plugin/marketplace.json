@@ -5,20 +5,21 @@
     "url": "https://github.com/ArnavPuri"
   },
   "metadata": {
-    "description": "Design skills for Claude Code and AI agents — powered by Gemini 3.1 Flash Image Preview. 28 skills for graphic design, UI design, design systems, and more.",
-    "version": "1.1.0",
+    "description": "Design skills for Claude Code and AI agents, built on Nano Banana 3, GPT Image 2.6, FLUX 3.1, Recraft V4.1 and Gemini Omni video. 29 skills for graphic design, UI design, design systems, and more.",
+    "version": "2.0.0",
     "repository": "https://github.com/ArnavPuri/designskills",
     "license": "MIT"
   },
   "plugins": [
     {
       "name": "designskills",
-      "description": "Professional-grade graphic design, UI design, and visual content skills with Gemini 3.1 Flash image generation",
+      "description": "Professional-grade graphic design, UI design, and visual content skills with multi-model image generation, editable SVG output, and AI video",
       "source": "./",
       "strict": false,
       "skills": [
         "./skills/design-context",
         "./skills/image-generation",
+        "./skills/video-generation",
         "./skills/graphic-design",
         "./skills/social-media-graphic",
         "./skills/poster-design",

@@ -157,6 +157,14 @@ Rounded (stroke-linecap: round) feels friendly and modern. Sharp (stroke-linecap
 
 ---
 
+### Illustrated Icons and App Icons
+
+UI icon sets stay hand-built on the 24px grid above; generated icons drift in stroke width and corner radius. For one-off illustrated icons, spot illustrations and app icons, use `image-generation`:
+- `imagegen.py --vector --colors "#hex1,#hex2" --prompt "..." --output icon.svg` for real vector paths (Recraft). Generate a whole set in one prompt ("a set of 6 matching icons: ...") for a consistent style, then split and normalize the viewBox.
+- `imagegen.py --transparent --prompt "..." --output app-icon.png` for 3D or glossy raster icons with alpha (Nano Banana 3). Check edges on dark and light backgrounds.
+
+---
+
 ## Step 7: Icon + Text Alignment
 
 ```css

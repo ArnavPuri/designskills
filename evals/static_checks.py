@@ -8,8 +8,9 @@ Deterministic checks over every skill. Free, fast, no API keys -- run on every c
 Checks:
   script-exists       `<skill>/scripts/<file>` references point at a real bundled script
   script-flags        every --flag used with a bundled script exists in that script
-  aspect-ratio        every `--aspect-ratio X` is one Gemini supports
-  gemini-model        every gemini-*-image model id matches the generator's MODEL
+  aspect-ratio        every `--aspect-ratio X` is one imagegen.py accepts
+  model-id            every image model id (gemini-*image*, gpt-image-*, flux-*, recraftv*) is one
+                      imagegen.py knows
   python-blocks       ```python fences compile
   json-blocks         ```json fences parse
   js-blocks           ```js / ```javascript fences pass `node --check` (skipped without node)
@@ -29,7 +30,7 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILLS = os.path.join(ROOT, "skills")
-GENERATOR = os.path.join(SKILLS, "image-generation", "scripts", "gemini-generate.py")
+GENERATOR = os.path.join(SKILLS, "image-generation", "scripts", "imagegen.py")
 
 FENCE = re.compile(r"^```([\w+-]*)[^\n]*\n(.*?)^```", re.M | re.S)
 SCRIPT_REF = re.compile(r"<([a-z0-9-]+)>/scripts/([\w.-]+)")
@@ -60,21 +61,21 @@ def line_of(text, index):
 
 
 def generator_constants():
-    with open(GENERATOR, encoding="utf-8") as f:
-        src = f.read()
-    tree = ast.parse(src)
-    consts = {}
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
-            if node.targets[0].id in ("MODEL", "ASPECT_RATIOS"):
-                consts[node.targets[0].id] = ast.literal_eval(node.value)
-    return consts
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("imagegen", GENERATOR)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)  # no side effects at import
+    return {"ASPECT_RATIOS": module.ASPECT_RATIOS, "MODELS": set(module.KNOWN_MODELS)}
+
+
+MODEL_ID = re.compile(r"\b(?:gemini-[\w.-]*image[\w.-]*|gemini-nano-banana-[\d.]*\d|gpt-image-[\w.-]*\w"
+                      r"|flux-3[\w.-]*-image|recraftv\d[\w]*)")
 
 
 def check(skills):
     failures = []  # (check, skill, line, message)
     consts = generator_constants()
-    ratios, model = set(consts["ASPECT_RATIOS"]), consts["MODEL"]
+    ratios, models = set(consts["ASPECT_RATIOS"]), consts["MODELS"]
     script_sources = {}
 
     for name, text in skills.items():
@@ -106,9 +107,9 @@ def check(skills):
             if m.group(1) not in ratios:
                 failures.append(("aspect-ratio", name, line_of(text, m.start()), f"unsupported ratio {m.group(1)}"))
 
-        for m in re.finditer(r"gemini-[\w.-]*image[\w.-]*", text):
-            if m.group(0) != model:
-                failures.append(("gemini-model", name, line_of(text, m.start()), f"{m.group(0)} != {model}"))
+        for m in MODEL_ID.finditer(text):
+            if m.group(0) not in models:
+                failures.append(("model-id", name, line_of(text, m.start()), f"{m.group(0)} is not in imagegen.py"))
 
         for m in re.finditer(r"\.agents?/[\w.-]*context[\w.-]*", text):
             if m.group(0) != ".agents/design-context.md":

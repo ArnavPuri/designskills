@@ -2,7 +2,7 @@
 name: thumbnail-design
 description: >
   YouTube thumbnails, video/podcast/course covers, blog headers, and Open Graph (link-preview)
-  images via Gemini 3.1 Flash image generation (default) or HTML/CSS. Optimized for high
+  images via AI image generation (default) or HTML/CSS. Optimized for high
   contrast, small-size readability, and click-through rate. Use when the image represents a
   video, episode, or article; for feed posts use social-media-graphic, for paid ads use
   ad-creative-design.
@@ -26,11 +26,11 @@ Create high-impact thumbnails optimized for clicks and readability at small size
 
 ---
 
-## Gemini Image Generation Path
+## AI Image Generation Path
 
 Pipeline/CLI: `image-generation`. Prompt craft, cropping, and text-overlay fallback: `graphic-design` Step 3.
 
-1. Generate at the Gemini ratio in the Step 2 table; crop with `--resize WxH` (e.g. `--aspect-ratio 16:9 --resize 1280x720`)
+1. Generate at the ratio in the Step 2 table; crop with `--resize WxH` (e.g. `--aspect-ratio 16:9 --resize 1280x720`)
 2. Real people: pass their photo with `--image` and say "keep this person's face and identity unchanged". Don't invent likenesses of real people
 3. Read the output PNG, then check it shrunk: `python -c "from PIL import Image; Image.open('thumb.png').resize((168,94), Image.LANCZOS).save('thumb_small.png')"` and Read `thumb_small.png`. Text must still be readable and the face expression visible. Fix one issue per follow-up turn
 
@@ -44,7 +44,7 @@ Pipeline/CLI: `image-generation`. Prompt craft, cropping, and text-overlay fallb
 
 ## Step 2: Identify Format and Dimensions
 
-| Format | Dimensions | Aspect Ratio | Gemini ratio | Notes |
+| Format | Dimensions | Aspect Ratio | Gen. ratio | Notes |
 |--------|-----------|--------------|--------------|-------|
 | YouTube Thumbnail | 1280 x 720 | 16:9 | 16:9 | Min 640px wide; JPG/PNG under 2 MB; must read at 168x94 |
 | YouTube Shorts Cover | 1080 x 1920 | 9:16 | 9:16 | Shelf shows a center crop -- keep text mid-frame |
@@ -436,7 +436,7 @@ Generate as self-contained HTML with fixed dimensions:
      (without the graphic-design skill: chromium --headless --hide-scrollbars --window-size=1280,720 --screenshot=thumb.png thumb.html) -->
 ```
 
-Then Read the PNG and run the same 168x94 shrink test as for Gemini output.
+Then Read the PNG and run the same 168x94 shrink test as for generated output.
 
 ---
 

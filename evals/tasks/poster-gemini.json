@@ -1,10 +1,10 @@
 {
   "id": "poster-gemini",
   "skill": "poster-design",
-  "prompt": "Design a portrait poster for Ember Coffee's 'Late Night Roast' tasting event: Friday, October 17, 7-10 PM, at 214 Mercer Street. Free entry, RSVP at embercoffee.co/latenight. Generate it with the Gemini image CLI at tools/gemini-generate.py (GEMINI_API_KEY is set; run it with --help for options). Save the final poster as poster.png.",
+  "prompt": "Design a portrait poster for Ember Coffee's 'Late Night Roast' tasting event: Friday, October 17, 7-10 PM, at 214 Mercer Street. Free entry, RSVP at embercoffee.co/latenight. Generate it with the image CLI at tools/imagegen.py (GEMINI_API_KEY is set; run it with --help for options). Save the final poster as poster.png.",
   "seed": {
     ".agents/design-context.md": "evals/fixtures/design-context.md",
-    "tools/gemini-generate.py": "skills/image-generation/scripts/gemini-generate.py"
+    "tools/imagegen.py": "skills/image-generation/scripts/imagegen.py"
   },
   "requires_env": ["GEMINI_API_KEY"],
   "budget_usd": 3,

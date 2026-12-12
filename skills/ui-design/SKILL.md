@@ -433,6 +433,7 @@ Don't hand over code you haven't looked at. After generating it:
 3. Tab through once: every interactive element gets a visible focus ring, in a logical order.
 4. Check every state you built (hover, focus, disabled, loading, empty, error) at least once, and run a contrast check on muted text.
 5. Fix what you find and re-screenshot before reporting done.
+6. If a Figma MCP server is connected, offer to send the built screens to Figma (code-to-design) so designers can keep editing there; read its tool instructions before calling it.
 
 ---
 

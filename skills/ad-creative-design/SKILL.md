@@ -2,8 +2,8 @@
 name: ad-creative-design
 description: >
   Paid advertising creative: IAB display banners (300x250, 728x90, etc.), Google Display and
-  Performance Max assets, and paid social ads (Meta, LinkedIn, X), via Gemini 3.1 Flash image
-  generation, HTML/CSS, or HTML5 animated ads. Covers exact-size cropping, CTA design, value
+  Performance Max assets, and paid social ads (Meta, LinkedIn, X), via AI image generation,
+  HTML/CSS, or HTML5 animated ads. Covers exact-size cropping, CTA design, value
   proposition hierarchy, A/B variations, and platform ad specs. Use whenever the creative will
   be bought as ad inventory; for organic posts use social-media-graphic, for on-site hero or
   email banners use banner-design.
@@ -15,7 +15,7 @@ license: MIT
 
 # Ad Creative Design
 
-Design high-converting ad banners and display creatives. Covers all standard IAB sizes, platform requirements, CTA optimization, and A/B testing frameworks. Output as a Gemini-generated image cropped to exact size, or HTML/CSS (with optional animation) when copy must be pixel-sharp at small sizes.
+Design high-converting ad banners and display creatives. Covers all standard IAB sizes, platform requirements, CTA optimization, and A/B testing frameworks. Output as an AI-generated image cropped to exact size, or HTML/CSS (with optional animation) when copy must be pixel-sharp at small sizes.
 
 ---
 
@@ -27,13 +27,15 @@ Design high-converting ad banners and display creatives. Covers all standard IAB
 
 ---
 
-## Gemini Image Generation Path
+## AI Image Generation Path
 
 Pipeline/CLI: `image-generation`. Prompt craft, cropping, and text-overlay fallback: `graphic-design` Step 3.
 
-1. IAB sizes are not Gemini ratios. Generate at the Gemini ratio in the Step 2 table, then `--resize WxH` (e.g. `--aspect-ratio 5:4 --resize 300x250`)
+1. IAB sizes are not generation ratios. Generate at the ratio in the Step 2 table, then `--resize WxH` (e.g. `--aspect-ratio 5:4 --resize 300x250`)
 2. **Small formats (728x90, 320x50, 160x600, 300x250):** downscaled AI text blurs and misspells. Generate the visual/background only ("no text"), then set headline + CTA in HTML/CSS over it and screenshot at exact size. For multi-size sets, generate one master per ratio family and crop from it
-3. Read every output PNG at 100%: check spelling, offer details (prices, %, dates), CTA legibility, logo fidelity. Fix one issue per follow-up turn
+3. A/B variants: `--variants 4` gives four takes plus a numbered contact sheet; to vary one element and keep the rest, edit the winner with a mask (`--mask`) or a targeted `--then` turn so the test isolates one variable
+4. Video ads (bumpers, Reels/Stories ads): design the end frame here, then animate with `video-generation`
+5. Read every output PNG at 100%: check spelling, offer details (prices, %, dates), CTA legibility, logo fidelity. Fix one issue per follow-up turn
 
 ### Example Prompts
 
@@ -47,7 +49,7 @@ Pipeline/CLI: `image-generation`. Prompt craft, cropping, and text-overlay fallb
 
 ### Standard IAB Ad Sizes
 
-| Name | Dimensions | Type | Performance | Gemini ratio -> `--resize` |
+| Name | Dimensions | Type | Performance | Gen. ratio -> `--resize` |
 |------|-----------|------|-------------|---------------------------|
 | Medium Rectangle | 300 x 250 | Display | Highest inventory | 5:4 -> 300x250 |
 | Large Rectangle | 336 x 280 | Display | High performance | 5:4 -> 336x280 |
@@ -283,7 +285,7 @@ Give every display ad a clear boundary (required when the background is white or
 
 ## Quality Checklist
 
-- [ ] Dimensions exactly match the target ad size (Gemini output cropped with `--resize`)
+- [ ] Dimensions exactly match the target ad size (generated output cropped with `--resize`)
 - [ ] Output PNG / screenshot was Read at 100%: copy, prices, and CTA spelled right and legible
 - [ ] Clear visual hierarchy: Visual > Headline > CTA
 - [ ] CTA is prominent and clearly clickable

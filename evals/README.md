@@ -15,7 +15,7 @@ Three layers, from free and instant to realistic and paid. Run the cheap ones on
 Deterministic lint across all `SKILL.md` files:
 
 - `<skill>/scripts/...` references point at real files, and every `--flag` used with them exists
-- `--aspect-ratio` values are ones Gemini supports; Gemini model ids match the generator
+- `--aspect-ratio` values are ones `imagegen.py` accepts; every image model id in a skill is one `imagegen.py` knows
 - ```` ```python ````, ```` ```json ```` and ```` ```js ```` blocks parse (`node --check` for JS)
 - The brand context path is always `.agents/design-context.md`
 - No quoted trigger phrase appears in two skills' descriptions (ambiguous routing)
@@ -79,7 +79,7 @@ python evals/run_task_evals.py --grade-only <workspace> --task hero-section   # 
 
 ## Showcase for the README
 
-`evals/showcase.py` runs each task that has a `showcase` block twice, with and without skills. Both sides get the same prompt, seed files and tools, including `tools/gemini-generate.py` for the Gemini tasks. It then renders both outputs and composes a labelled side-by-side image:
+`evals/showcase.py` runs each task that has a `showcase` block twice, with and without skills. Both sides get the same prompt, seed files and tools, including `tools/imagegen.py` for the AI image tasks. It then renders both outputs and composes a labelled side-by-side image:
 
 ```bash
 python evals/showcase.py --task hero-section,email-design      # code tasks

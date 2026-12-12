@@ -1,284 +1,256 @@
 ---
 name: image-generation
 description: >
-  Foundational skill for AI-powered image generation using Gemini 3.1 Flash Image Preview.
-  Handles text-to-image, image editing, multi-turn refinement, and batch generation. Use
-  directly for one-off images; for posters, ads, thumbnails, social posts, etc. prefer the
-  matching graphic design skill, which layers format-specific rules on top of this pipeline.
-  Trigger phrases: "generate an image", "create an image", "AI image", "Gemini image",
-  "generate with Gemini", "image generation", "product image to graphic".
+  Foundational skill for AI image generation and editing across the current frontier models:
+  Gemini Nano Banana 3, GPT Image 2.6, FLUX 3.1 and Recraft V4.1. Covers model choice,
+  text-to-image, editing with reference images, multi-turn refinement, explore-then-finalize
+  with variants, transparent PNGs, layered SVG with editable text, true vector output and
+  upscaling. Use directly for one-off images; for posters, ads, thumbnails, social posts and
+  so on prefer the matching graphic design skill, which layers format rules on top of this
+  pipeline. Trigger phrases: "generate an image", "create an image", "AI image",
+  "Gemini image", "Nano Banana", "GPT Image", "FLUX", "image generation",
+  "product image to graphic", "transparent PNG", "upscale this image".
 license: MIT
 ---
 
-# Image Generation with Gemini 3.1 Flash
+# Image Generation
 
-Foundational skill for generating and editing images using Google's Gemini 3.1 Flash Image Preview model. All graphic design skills reference this skill for the generation pipeline.
+The generation pipeline every graphic design skill uses. One script, `imagegen.py`, talks to four providers; your job is to pick the right model for the job, write a precise prompt, explore cheaply, finalize carefully, and **look at every result before delivering it**.
+
+Below, `<image-generation>` means this skill's directory (the base directory shown when the skill loads; `skills/image-generation` in a clone). Run the scripts from the user's project so outputs land there.
 
 ---
 
 ## Prerequisites
 
+Set the key for at least one provider. No SDKs needed; Pillow enables resizing and contact sheets.
+
 ```bash
-pip install google-genai Pillow
-export GEMINI_API_KEY="your-api-key"
+pip install Pillow
+export GEMINI_API_KEY="..."      # Nano Banana 3 / 2.1 / 2 Lite: the default, and the only one with --svg/--upscale
+export OPENAI_API_KEY="..."      # GPT Image 2.6 Sunburst / Flare (optional)
+export BFL_API_KEY="..."         # FLUX 3.1 (optional)
+export RECRAFT_API_TOKEN="..."   # Recraft V4.1, true vector SVG (optional)
 ```
+
+`--provider auto` (the default) picks a provider from the job and the keys that are set. Check what's available with `python <image-generation>/scripts/imagegen.py --list-models`.
 
 ---
 
 ## Step 0: Load Brand Context
 
-Read `.agents/design-context.md` if it exists and pull the hex colors, style archetype, and typography description into the prompt. If it doesn't exist, use the `design-context` defaults and tell the user the output isn't brand-matched yet. If the user has a logo or product photo, pass it as an `--image` reference rather than describing it — the model reproduces references far more faithfully than descriptions.
+Read `.agents/design-context.md` if it exists and pull the hex colors, style archetype and typography into the prompt. If it doesn't exist, use the `design-context` defaults and tell the user the output isn't brand-matched yet. Pass logos and product photos as `--image` references rather than describing them; every current model reproduces references far more faithfully than descriptions. Pass brand colors with `--colors "#0d1b2a,#00b4d8"` (Recraft applies them as hard color controls; other providers get them in the prompt).
 
 ---
 
-## Step 1: Choose Generation Mode
+## Step 1: Pick the Model for the Job
 
-| Mode | When to Use | Input |
-|------|-------------|-------|
-| **Text-to-Image** | Creating from scratch — posters, graphics, illustrations | Text prompt only |
-| **Image Edit** | Product shots, mockups, style transfer, adding elements | Image + text prompt |
-| **Multi-Turn** | Iterative refinement, exploring variations | Chat session |
-| **Batch** | High-volume asset generation (social sets, ad variants) | Multiple prompts via Batch API |
+| Job | Best choice | Flag(s) |
+|-----|-------------|---------|
+| Most graphics: posters, social, ads, thumbnails with short text | Nano Banana 3 (default) | none |
+| Editing a photo or product shot precisely; following a long, literal brief | GPT Image 2.6 Sunburst | `--provider openai` |
+| Local edit inside a region (swap one object, fix one area) | GPT Image or FLUX 3.1 with a mask | `--image src.png --mask mask.png` |
+| Photoreal product and lifestyle scenes, fast iteration | FLUX 3.1 | `--provider flux` |
+| Logos, icons, illustrations as **real vector paths** | Recraft V4.1 Vector | `--vector --output logo.svg` |
+| Poster or layout the user will **edit afterwards** | Nano Banana 3 layered SVG | `--svg --output poster.svg` |
+| Sticker, icon, cut-out product, anything over other content | Nano Banana 3 or GPT Image 2.5 | `--transparent` |
+| Print or hero resolution from a picked draft | Nano Banana 3 upscale | `--upscale --image pick.png --size 4K` |
+| Real-world subjects (a landmark, today's weather, a current product) | Nano Banana 3 with web search | `--search` |
+| Exploring 4-8 directions cheaply | Draft tier (Nano Banana 2 Lite, FLUX fast, Recraft Flash) | `--tier draft --variants 4` |
 
----
-
-## Step 2: Build the Prompt
-
-### Prompt Structure
-
-Every prompt should follow this hierarchy:
-
-```
-[FORMAT] + [SUBJECT] + [STYLE] + [COMPOSITION] + [COLOR] + [TYPOGRAPHY] + [MOOD] + [NEGATIVE]
-```
-
-**Example — product social post:**
-> Create a square social media graphic for a premium headphone launch.
-> The headphones are centered on a deep navy (#0d1b2a) to electric blue (#00b4d8) diagonal gradient background.
-> Bold white sans-serif text "HEAR EVERYTHING" spans the top third.
-> Small coral (#ff6b6b) subtext "Available March 20" below.
-> Subtle geometric triangles in the background at 10% opacity.
-> Clean, modern, premium feel. No borders, no clip art.
-
-### Key Principles
-
-1. **Describe scenes, not keywords** — "A sneaker floating above a reflective surface with dramatic side lighting" beats "sneaker, cool, modern"
-2. **Be specific about colors** — Always include hex codes from design context
-3. **Describe spatial layout** — "headline in upper third, product centered, CTA in lower right"
-4. **Name the style** — "flat vector", "3D render", "watercolor", "photorealistic", "minimalist Swiss design"
-5. **Include typography instructions** — font style, size relationship, color, position
-6. **State what to exclude** — "no stock photo watermarks, no beveled effects, no clipart"
-
-### Style-Specific Prompt Patterns
-
-| Style | Prompt Additions |
-|-------|-----------------|
-| **Minimalist** | "generous whitespace, single accent color, clean sans-serif, no decorative elements" |
-| **Bold/Vibrant** | "saturated colors, large impactful typography, geometric shapes, high contrast" |
-| **Luxurious** | "dark background, gold or champagne accents, serif typography, subtle texture, elegant" |
-| **Playful** | "bright palette, rounded shapes, hand-drawn feel, casual handwriting font" |
-| **Corporate** | "structured grid, professional, blue tones, clean hierarchy, balanced composition" |
-| **Retro** | "halftone dots, muted vintage palette, serif headlines, film grain texture" |
-| **Brutalist** | "raw, high contrast black and white, unconventional layout, oversized type" |
+Rules that override the table:
+- **Exact numbers, long copy, data, legal text, prices:** don't put them in a generated image at all. Build in HTML/CSS (`graphic-design`, `infographic`) or generate the art without text and overlay the copy.
+- **Pixel-perfect UI:** never generate UI screenshots; write the code (`ui-design`).
+- **One provider per project** where possible, so a set of assets shares one look. Mix only for a reason (for example, Recraft for the logo and Nano Banana for the posters).
 
 ---
 
-## Step 3: Generate
+## Step 2: Write the Prompt
 
-### Text-to-Image
+Every prompt follows this order:
 
-```python
-from google import genai
-from google.genai import types
-
-client = genai.Client()
-
-response = client.models.generate_content(
-    model="gemini-3.1-flash-image-preview",
-    contents="[your structured prompt]",
-    config=types.GenerateContentConfig(
-        response_modalities=["TEXT", "IMAGE"],
-        image_config=types.ImageConfig(aspect_ratio="1:1", image_size="2K"),
-    ),
-)
-
-# A response can contain text parts and image parts in any order —
-# never assume parts[0] is the image.
-def save_first_image(response, path):
-    for part in response.parts or []:
-        if part.inline_data is not None:
-            part.as_image().save(path)
-            return True
-    print("No image returned:", response.text)  # usually a refusal or clarifying question
-    return False
-
-save_first_image(response, "output.png")
+```
+[FORMAT] + [SUBJECT] + [STYLE] + [COMPOSITION] + [COLOR] + [TYPOGRAPHY] + [MOOD] + [EXCLUSIONS]
 ```
 
-### Image Editing (Product Image → Graphic)
+> A 4:5 portrait graphic for a premium headphone launch. The headphones float centered over a
+> deep navy (#0d1b2a) to electric blue (#00b4d8) diagonal gradient. Bold white geometric
+> sans-serif headline "HEAR EVERYTHING" across the top third; small coral (#ff6b6b) line
+> "Available March 20" beneath it. Subtle geometric triangles at 10% opacity. Clean, modern,
+> premium. No other text, no logos, no borders, no device frames or app interface.
 
-The core workflow: user provides a product photo, you generate a complete graphic around it.
+1. **Describe the scene, not keywords:** "a sneaker floating above a reflective surface with dramatic side light" beats "sneaker, cool, modern".
+2. **Hex codes for every brand color**, from the design context.
+3. **Spatial layout:** "headline in the upper third, product centered, CTA lower right".
+4. **Name the style:** flat vector, 3D render, risograph, editorial photo, Swiss modernist.
+5. **Exact copy in double quotes**, and say "no other text". Models add slogans, URLs and fake brand names when you leave room.
+6. **Name the format, not the app.** Ask for "a 4:5 portrait graphic", not "an Instagram post"; naming the platform often makes the model draw the app's interface (likes, handles, status bar) around your design.
+7. **State exclusions:** watermarks, clip art, bevels, extra text, borders.
 
-```python
-from PIL import Image
+| Style | Prompt additions |
+|-------|------------------|
+| Minimalist | generous whitespace, single accent color, clean sans-serif, no decoration |
+| Bold/Vibrant | saturated colors, oversized type, geometric shapes, high contrast |
+| Luxurious | dark ground, gold or champagne accents, serif type, subtle texture |
+| Playful | bright palette, rounded shapes, hand-drawn feel, casual lettering |
+| Corporate | structured grid, restrained blues, clear hierarchy, balanced |
+| Retro | halftone dots, muted vintage palette, serif headlines, film grain |
+| Brutalist | raw black and white, unconventional layout, oversized type |
 
-product = Image.open("product.png")
+Keep long prompts in a file and pass `--prompt-file prompt.txt`.
 
-response = client.models.generate_content(
-    model="gemini-3.1-flash-image-preview",
-    contents=[
-        product,
-        "Transform this product photo into a premium social media graphic. "
-        "Place the product on a gradient background (#1a1a2e to #16213e). "
-        "Add bold white headline 'JUST DROPPED' above. "
-        "Add price '$299' in coral (#e94560) below. "
-        "Modern, clean, high-end feel. Square format."
-    ],
-    config=types.GenerateContentConfig(
-        response_modalities=["TEXT", "IMAGE"],
-    ),
-)
-```
+---
 
-### Multi-Turn Refinement
+## Step 3: Explore, Pick, Finalize
 
-```python
-chat = client.chats.create(
-    model="gemini-3.1-flash-image-preview",
-    config=types.GenerateContentConfig(response_modalities=["TEXT", "IMAGE"]),
-)
-
-# Generate
-r1 = chat.send_message([product_image, "Create a launch graphic for this product..."])
-save_first_image(r1, "v1.png")
-
-# Refine colors — change ONE thing per turn and say what to keep
-r2 = chat.send_message("Keep the layout and text exactly as is. Make the background warmer, shift to sunset tones")
-save_first_image(r2, "v2.png")
-
-# Refine text
-r3 = chat.send_message("Keep everything else. Make the headline larger and add a subtle drop shadow")
-save_first_image(r3, "v3.png")
-```
-
-### CLI Tool
-
-The skill ships its scripts in `scripts/`. Below, `<image-generation>` means this skill's directory (the base directory shown when the skill loads; `skills/image-generation` in a clone of the repo). Run them from the user's project so outputs land there.
+Professional designers explore wide, then commit. Do the same, and spend money only on the direction that wins.
 
 ```bash
-# Text-to-image
-python <image-generation>/scripts/gemini-generate.py --prompt "..." --output graphic.png
+# 1. Explore: 4 cheap drafts + a numbered contact sheet (explore/idea_sheet.png)
+python <image-generation>/scripts/imagegen.py --tier draft --variants 4 --aspect-ratio 4:5 --prompt-file prompt.txt --output explore/idea.png
 
-# Product image + prompt
-python <image-generation>/scripts/gemini-generate.py --image product.png --prompt "..." --output graphic.png
+# 2. Look at explore/idea_sheet.png with the Read tool. Pick on composition and color only:
+#    draft models misspell words and invent copy; that's fixed in step 3, not a reason to reject.
 
-# Multiple reference images (product + logo + style reference), up to 14
-python <image-generation>/scripts/gemini-generate.py --image product.png --image logo.png --prompt "..." --output graphic.png
+# 3. Finalize on the best model, using the picked draft as a layout reference
+python <image-generation>/scripts/imagegen.py --image explore/idea_3.png --aspect-ratio 4:5 --size 2K --prompt-file final-prompt.txt \
+    --output final/post.png --meta
 
-# Aspect ratio and resolution
-python <image-generation>/scripts/gemini-generate.py --prompt "..." --aspect-ratio 4:5 --size 2K --output feed.png
+# 4. Refine one thing per turn, saying what must stay the same
+python <image-generation>/scripts/imagegen.py --image final/post.png --prompt "Keep everything exactly as is. Make the headline 20% larger." \
+    --output final/post_v2.png
 
-# Exact pixel size: generate at the nearest supported ratio, then center-crop + resize
-python <image-generation>/scripts/gemini-generate.py --prompt "..." --aspect-ratio 8:1 --resize 728x90 --output leaderboard.png
-
-# Long prompts: keep them in a file
-python <image-generation>/scripts/gemini-generate.py --prompt-file prompt.txt --aspect-ratio 16:9 --output hero.png
-
-# Multi-turn (--then is repeatable; outputs default to v1_2.png, v1_3.png ...)
-python <image-generation>/scripts/gemini-generate.py --prompt "Create a poster..." --output v1.png \
-    --then "Change to dark mode" --then "Make the date larger"
+# 5. Upscale the approved image for print or hero use
+python <image-generation>/scripts/imagegen.py --upscale --image final/post_v2.png --size 4K --output final/post_4k.png
 ```
 
-The script exits non-zero when no image comes back (refusal, safety block, or the model answered with text only) and prints the model's text — read it, adjust the prompt, and retry.
+Skip exploration for small, well-specified jobs (one product shot on a known background). Use it whenever the user asked for "options", the brief is open, or a first attempt missed.
 
-### Exporting Many Sizes From One Master
+`--meta` writes `<output>.json` with the prompt, model and settings so the asset can be reproduced or varied later.
+
+---
+
+## Step 4: Generation Reference
 
 ```bash
-# Social set, ad set, or named presets; --focus keeps the subject in frame (x,y as 0-1)
+# Text-to-image (best model available)
+python <image-generation>/scripts/imagegen.py --prompt "..." --output graphic.png
+
+# Edit / compose with references: product + logo + style reference (up to 14 on Gemini, 16 on OpenAI, 10 on FLUX)
+python <image-generation>/scripts/imagegen.py --image product.png --image logo.png --image style.jpg --prompt "..." --output graphic.png
+
+# Aspect ratio and resolution tier (512, 1K, 2K, 4K; 8K on Nano Banana 3)
+python <image-generation>/scripts/imagegen.py --prompt "..." --aspect-ratio 16:9 --size 2K --output hero.png
+
+# Exact pixels: generate at the nearest ratio, then center-crop + resize
+python <image-generation>/scripts/imagegen.py --prompt "..." --aspect-ratio 8:1 --resize 728x90 --output leaderboard.png
+
+# Multi-turn in one session (Gemini keeps context; OpenAI/FLUX edit the previous output)
+python <image-generation>/scripts/imagegen.py --prompt "Create a poster..." --output v1.png --then "Change to dark mode" --then "Make the date larger"
+
+# Transparent background (real alpha channel; output must be .png)
+python <image-generation>/scripts/imagegen.py --transparent --prompt "A glossy 3D coffee cup sticker, centered" --output cup.png
+
+# Layered, editable SVG: vector <text> elements + artwork layer, plus a PNG preview (Nano Banana 3)
+python <image-generation>/scripts/imagegen.py --svg --aspect-ratio 3:4 --prompt "..." --output poster.svg
+
+# True vector paths for logos and icons (Recraft), with brand colors locked
+python <image-generation>/scripts/imagegen.py --vector --colors "#0d1b2a,#ff6b6b" --prompt "Minimal fox head logo mark, geometric" --output fox.svg
+
+# Masked local edit: mask is white where things change, black where they stay (converted for OpenAI)
+python <image-generation>/scripts/imagegen.py --provider openai --image room.png --mask sofa-mask.png --prompt "Replace the sofa with a green velvet one" --output room2.png
+
+# Ground in live web search, choose provider/model/thinking explicitly, or preview the request
+python <image-generation>/scripts/imagegen.py --search --prompt "The Eiffel Tower under tonight's weather, poster style" --output paris.png
+python <image-generation>/scripts/imagegen.py --provider gemini --model gemini-nano-banana-2.1 --thinking high --prompt "..." --output x.png
+python <image-generation>/scripts/imagegen.py --prompt "..." --dry-run
+```
+
+The script exits non-zero when no image comes back (refusal, safety block, or a text-only answer) and prints what the model said. Read it, adjust the prompt, retry.
+
+### Editable output
+
+When the user will keep working on the design, give them something editable:
+- `--svg` returns a layered SVG whose headline and body text are real `<text>` elements (font family, size, color, position) over the artwork. Open it in Figma, Illustrator or a browser; fix copy without regenerating. Check the `<text>` contents match the brief exactly, and that the named fonts are available or swap them for the brand fonts.
+- `--vector` returns paths only, ideal for logos and icons. Inspect the SVG (path count, colors used) and clean it with SVGO before shipping.
+- If a Figma MCP server is connected, offer to place the result in a Figma file so the user can edit it there.
+
+### Many sizes from one master
+
+```bash
 python <image-generation>/scripts/export-sizes.py master.png --group social --out exports/
 python <image-generation>/scripts/export-sizes.py master.png --presets og,youtube-thumbnail --focus 0.5,0.4 --out exports/
 python <image-generation>/scripts/export-sizes.py master.png --size 300x250 --size 728x90 --out ads/
-python <image-generation>/scripts/export-sizes.py --list   # all presets and groups
+python <image-generation>/scripts/export-sizes.py --list
 ```
 
-It warns when a crop keeps under half of the master or has to upscale -- generate extreme ratios (8:1, 1:4) separately with the matching `--aspect-ratio` instead. Read a few exports to confirm nothing important was cropped.
+It warns when a crop keeps under half of the master or has to upscale. Generate extreme ratios (8:1, 1:4) separately with the matching `--aspect-ratio`. Read a few exports to confirm nothing important was cropped.
 
 ---
 
-## Step 4: Aspect Ratios
+## Step 5: Aspect Ratios
 
-Supported ratios: `1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9, 1:4, 4:1, 1:8, 8:1`. Anything else (e.g. 300x250, 1200x628) must be generated at the nearest ratio and cropped with `--resize`.
+`--aspect-ratio` accepts `1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9, 1:4, 4:1, 1:8, 8:1`. Gemini supports all of them natively (Nano Banana Pro lacks the four extreme ones). OpenAI gets an exact pixel size computed from the ratio (clamped to 1:3-3:1), FLUX gets native ratios or explicit width/height, and Recraft gets its nearest ratio. Anything else (300x250, 1200x628) needs `--resize`.
 
-| Use Case | Ratio | Final size | Notes |
+| Use case | Ratio | Final size | Notes |
 |----------|-------|-----------|-------|
 | Instagram feed (portrait) | 4:5 | 1080x1350 | Best feed real estate; grid preview crops to 3:4 center |
 | Instagram feed (square) | 1:1 | 1080x1080 | Keep text ~100px from edges |
-| Instagram / TikTok Story, Reels | 9:16 | 1080x1920 | Keep text out of top ~250px and bottom ~340px (UI overlays) |
-| X / Twitter post | 16:9 | 1600x900 | Text readable at small preview size |
-| LinkedIn post | 1:1 or 4:5 | 1200x1200 / 1080x1350 | Link previews are ~1.91:1 (1200x627) — generate 16:9 + `--resize` |
-| Facebook / Open Graph link image | 16:9 → crop | 1200x630 | Generate 16:9, `--resize 1200x630` |
+| Stories, Reels, TikTok | 9:16 | 1080x1920 | Keep text out of top ~250px and bottom ~340px |
+| X / Twitter post | 16:9 | 1600x900 | Readable at small preview size |
+| LinkedIn post | 1:1 or 4:5 | 1200x1200 / 1080x1350 | Link previews ~1.91:1: generate 16:9 + `--resize 1200x627` |
+| Open Graph / Facebook link | 16:9 | 1200x630 | `--resize 1200x630` |
 | Pinterest pin | 2:3 | 1000x1500 | Vertical, scroll-stopping |
-| YouTube thumbnail | 16:9 | 1280x720 | High contrast, readable at 168x94px; avoid bottom-right (timestamp) |
-| Web banner (leaderboard) | 8:1 | 728x90 | Minimal text, strong CTA |
-| Medium rectangle ad | 5:4 → crop | 300x250 | `--resize 300x250` |
-| Poster / flyer | 2:3 or 3:4 | print size | See `poster-design` for bleed and DPI; 4K for print |
+| YouTube thumbnail | 16:9 | 1280x720 | Readable at 168x94px; avoid bottom-right (timestamp) |
+| Leaderboard banner | 8:1 | 728x90 | Minimal text, strong CTA |
+| Medium rectangle ad | 5:4 | 300x250 | `--resize 300x250` |
+| Poster / flyer | 2:3 or 3:4 | print size | See `poster-design`; finish with `--upscale --size 4K` |
 
 ---
 
-## Step 5: Look at the Output, Then Check It
+## Step 6: Look at the Output, Then Check It
 
-Never deliver an image you haven't viewed. Open every generated file (e.g. with the Read tool on the PNG) and inspect it at full size and at the size it will actually be seen (a thumbnail, a feed card).
+Never deliver an image you haven't viewed. Open every generated file with the Read tool, at full size and at the size it will be seen (a feed card, a thumbnail).
 
 ### Getting text right
+- Final text belongs on the best tier. Draft models misspell and invent words.
+- Exact copy in double quotes; unusual words spelled out ("spelled exactly as written").
+- Fix a misspelling with a targeted turn: `Change "EVERYTHNG" to "EVERYTHING". Change nothing else.`
+- After two failed fixes: generate without text and add the copy as an HTML/CSS overlay (see `graphic-design`), or use `--svg` and correct the `<text>` element directly.
 
-Text is the most common failure. To reduce errors:
-- Put exact copy in double quotes in the prompt: `headline "HEAR EVERYTHING"`
-- Keep rendered text short — a headline, a subline, a CTA. Move long copy (paragraphs, legal, prices that change) into an HTML/CSS overlay instead of the image.
-- Spell out unusual words or brand names and say "spelled exactly as written".
-- If a word comes back misspelled, fix it in a follow-up turn quoting only that word: `Change "EVERYTHNG" to "EVERYTHING". Change nothing else.`
-- After two failed text fixes, generate the image without text and add the text as a code overlay (see `graphic-design`).
+### Checklist
+- [ ] Every word is spelled correctly and nothing was added that wasn't in the brief (slogans, URLs, fake brands)
+- [ ] No unrequested interface chrome (app frames, like buttons, browser bars)
+- [ ] Colors match the brand hexes
+- [ ] One clear focal point and hierarchy
+- [ ] Text contrast is sufficient (`design-context/scripts/contrast.py` on sampled colors)
+- [ ] No artifacts: warped hands, melted logos, duplicated objects
+- [ ] Correct aspect ratio and pixel size for the destination
+- [ ] Reference product or logo is faithful, not redrawn
+- [ ] Transparent assets actually have alpha (check the PNG edges on a dark and a light background)
 
-Before delivering any generated image:
-
-- [ ] Text is legible and spelled correctly (Gemini can render text — verify it)
-- [ ] Colors match brand context (hex codes specified in prompt)
-- [ ] Composition has clear visual hierarchy (one focal point)
-- [ ] Sufficient contrast between text and background
-- [ ] No unwanted artifacts or distortions
-- [ ] Aspect ratio matches intended platform
-- [ ] Product image (if used) is cleanly integrated, not distorted
-- [ ] Overall aesthetic matches the requested style
-
-If any check fails, use multi-turn refinement to fix specific issues — one change per turn, and say what must stay the same. Report to the user which checks you verified and any compromises (e.g. "text added as overlay because the model kept misspelling it").
-
-Also mention that Gemini output carries an invisible SynthID watermark, so it can be identified as AI-generated.
+If a check fails, refine: one change per turn, saying what must stay the same. Report which checks you verified, the model used, and any compromises ("text added as an overlay because the model kept misspelling it"). Generated images from Google and OpenAI carry invisible provenance marks (SynthID, C2PA); say the image is AI-generated where the platform requires disclosure.
 
 ---
 
-## Reference: Model Capabilities
+## Reference: Models (verified December 2026)
 
-| Feature | Gemini 3.1 Flash |
-|---------|-----------------|
-| Max input images | 14 (10 objects + 4 characters) |
-| Output resolutions | 512, 1K, 2K, 4K |
-| Aspect ratios | 1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9, 1:4, 4:1, 1:8, 8:1 |
-| Text rendering | Supported (specify explicitly in prompt) |
-| Thinking mode | On by default, improves complex compositions |
-| Batch API | Supported for high-volume generation |
-| Watermark | SynthID automatically applied |
+| Model | ID | Strengths | Limits |
+|-------|----|-----------|--------|
+| Nano Banana 3 | `gemini-nano-banana-3` | Best all-rounder; text; 14 refs; 8K; `--svg`, `--transparent`, `--upscale`, search | Newest; list price not published at time of writing |
+| Nano Banana 2.1 | `gemini-nano-banana-2.1` | Stable, efficient; `--tier standard` | 1K-4K; ~$0.034 (1K) to $0.11 (4K) |
+| Nano Banana 2 Lite | `gemini-3.1-flash-lite-image` | Fastest, cheapest; `--tier draft` | Weak text; not for multi-reference work |
+| Nano Banana Pro | `gemini-3-pro-image` | Strong high-fidelity references | No 1:4/4:1/1:8/8:1 |
+| GPT Image 2.6 Sunburst | `gpt-image-2.6-sunburst` | Precise edits, literal instruction following | Org verification may be needed |
+| GPT Image 2.6 Flare | `gpt-image-2.6-flare` | Fast everyday generation | |
+| GPT Image 2.5 Sunburst | `gpt-image-2.5-sunburst` | Documented transparent backgrounds | |
+| FLUX 3.1 Image | `flux-3.1-image` | Photoreal, fast (≈3 s), masks, up to 10 refs | ~$0.015-0.03/MP; no alpha or SVG |
+| Recraft V4.1 Vector | `recraftv4_1_vector` | True SVG paths, brand color controls | No input images; ~$0.08 |
+
+Models change monthly. If an ID is rejected, run `--list-models`, check the provider's model list, and pass `--model`. The script prints an approximate list price before each call when one is known; tell the user before large batches.
 
 ---
 
 ## Integration with Other Skills
 
-This skill is referenced by all graphic design skills:
-- `graphic-design` → primary generation pipeline
-- `social-media-graphic` → platform-specific generation
-- `poster-design` → poster/flyer generation
-- `thumbnail-design` → thumbnail generation
-- `ad-creative-design` → ad variant generation
-- `product-mockup` → product shot generation
-- `banner-design` → banner generation
-- `infographic` → infographic generation
-
-Each skill adds domain-specific prompt patterns on top of this foundational generation workflow.
+Every graphic design skill builds on this one: `graphic-design`, `social-media-graphic`, `poster-design`, `thumbnail-design`, `ad-creative-design`, `product-mockup`, `banner-design`, `infographic`. `brand-identity` and `icon-design` use `--vector` and `--svg`. `video-generation` animates the images made here.

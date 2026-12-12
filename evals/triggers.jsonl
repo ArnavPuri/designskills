@@ -58,3 +58,8 @@
 {"prompt": "Write a SQL query that returns the top 10 customers by revenue last quarter.", "expected": []}
 {"prompt": "Summarize the key points of this meeting transcript.", "expected": []}
 {"prompt": "Set up a GitHub Actions workflow that runs our Python tests.", "expected": []}
+{"prompt": "Animate this poster into a 6 second vertical reel where the shapes slide in.", "expected": ["video-generation"]}
+{"prompt": "Make a short product video of our water bottle spinning on a pedestal.", "expected": ["video-generation", "product-mockup"]}
+{"prompt": "Can you use Veo to turn this image into a video clip?", "expected": ["video-generation"]}
+{"prompt": "Give me a transparent PNG of a 3D rocket icon I can drop onto slides.", "expected": ["image-generation", "icon-design"]}
+{"prompt": "Upscale this draft image to 4K for print.", "expected": ["image-generation", "image-treatment"]}

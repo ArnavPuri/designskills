@@ -295,6 +295,7 @@ Use a Storybook-style HTML page: each component gets a `<section>` with descript
 1. **Render the docs page** (Step 10) and screenshot it in both themes: `npx playwright screenshot --full-page "file://$PWD/docs.html" light.png` and again with `--color-scheme=dark` (or toggle `data-theme`). View both with Read. Check every variant/size/state renders, focus rings are visible, disabled looks disabled, and no component uses a raw hex instead of a token (`grep -nE '#[0-9a-fA-F]{3,8}\b' components/`).
 2. **Check contrast** of each text/background and button pair in both themes (use the script in the color-palette skill).
 3. **Offer to write back** to `.agents/design-context.md` any primitives that changed (Color System hex, fonts, Base Size, Scale Ratio, Border Radius, Shadow Style, Spacing System), updating only those fields. Show the diff and ask before saving.
+4. **Sync to the design tool:** if a Figma MCP server is connected, offer to create or update the matching Figma variables and components from these tokens, so design and code share one source.
 
 ---
 
