@@ -6,12 +6,32 @@
     ".agents/design-context.md": "evals/fixtures/design-context.md",
     "tools/imagegen.py": "skills/image-generation/scripts/imagegen.py"
   },
-  "requires_env": ["GEMINI_API_KEY"],
+  "requires_env": [
+    "GEMINI_API_KEY"
+  ],
   "budget_usd": 3,
   "checks": [
-    {"type": "skill_loaded", "skill": "poster-design", "required": true},
-    {"type": "file_exists", "glob": "poster.png", "required": true},
-    {"type": "image_aspect", "glob": "poster.png", "ratios": ["2:3", "3:4", "4:5"], "min_width": 1000, "label": "portrait print ratio, at least 1000px wide"}
+    {
+      "type": "skill_loaded",
+      "skill": "poster-design",
+      "required": true
+    },
+    {
+      "type": "file_exists",
+      "glob": "poster.png",
+      "required": true
+    },
+    {
+      "type": "image_aspect",
+      "glob": "poster.png",
+      "ratios": [
+        "2:3",
+        "3:4",
+        "4:5"
+      ],
+      "min_width": 1000,
+      "label": "portrait print ratio, at least 1000px wide"
+    }
   ],
   "rubric": [
     "Event name, date, time and address are all present and spelled exactly as briefed",
@@ -19,5 +39,9 @@
     "Readable from a distance: large type, strong contrast",
     "On-brand warm Ember palette, organic feel"
   ],
-  "showcase": {"image": "poster.png", "title": "Event poster (Gemini)"}
+  "showcase": {
+    "image": "poster.png",
+    "title": "Event poster (AI image)",
+    "order": 6
+  }
 }

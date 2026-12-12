@@ -10,6 +10,9 @@ same tools), render both outputs, and compose a labeled side-by-side image.
     python evals/showcase.py --task hero-section,email-design
     python evals/showcase.py --compose-only                   # rebuild images + README from saved results
 
+Showcase specs: {"image": glob} (PNG/JPG), {"html": glob, "size"|"width"} (rendered), or
+{"video": glob, "frames": 6} (filmstrip via ffmpeg). Optional "title" and "order".
+
 Outputs (commit these):
     docs/showcase/<task>.jpg          side-by-side comparison
     docs/showcase/raw/<task>-{baseline,skills}.png
@@ -71,6 +74,11 @@ def capture(task, ws, dest):
     from PIL import Image
 
     spec = task["showcase"]
+    if "video" in spec:
+        matches = rte.files(ws, spec["video"]) or rte.files(ws, "*.mp4")
+        if not matches:
+            return "no video produced"
+        return filmstrip(matches[0], dest, spec.get("frames", 6))
     if "image" in spec:
         matches = rte.files(ws, spec["image"]) or sorted(
             globlib.glob(os.path.join(ws, "*.png")), key=os.path.getsize, reverse=True)
@@ -94,6 +102,24 @@ def capture(task, ws, dest):
         if img.height > spec["max_height"]:
             img.crop((0, 0, img.width, spec["max_height"])).save(dest)
     return None
+
+
+def filmstrip(video, dest, count):
+    """Evenly spaced frames tiled into one image (3 per row), so a clip can sit in the README."""
+    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+        return "ffmpeg not installed"
+    probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", video],
+                           capture_output=True, text=True)
+    try:
+        duration = float(probe.stdout.strip())
+    except ValueError:
+        return "unreadable video"
+    cols = min(count, 3)
+    rows = -(-count // cols)
+    vf = f"fps={count / duration:.4f},scale=360:-2,tile={cols}x{rows}:padding=8:color=white"
+    proc = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-vf", vf, "-frames:v", "1", dest],
+                          capture_output=True, text=True)
+    return None if proc.returncode == 0 and os.path.exists(dest) else f"filmstrip failed: {proc.stderr[-200:]}"
 
 
 def run_side(task, side, args):
@@ -224,7 +250,8 @@ def main():
     parser.add_argument("--no-readme", action="store_true", help="Don't touch README.md")
     args = parser.parse_args()
 
-    all_tasks = [t for t in rte.load_tasks() if t.get("showcase")]
+    all_tasks = sorted((t for t in rte.load_tasks() if t.get("showcase")),
+                       key=lambda t: (t["showcase"].get("order", 99), t["id"]))
     wanted = set(args.task.split(",")) if args.task else None
     tasks = [t for t in all_tasks if not wanted or t["id"] in wanted]
     if wanted and len(tasks) != len(wanted):

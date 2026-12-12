@@ -1,0 +1,42 @@
+{
+  "id": "website-banner-gemini",
+  "skill": "banner-design",
+  "prompt": "Create the homepage header banner image for Ember Coffee's website announcing the new 'Late Night Roast' blend, with a 'Shop the roast' call to action. Generate it with the image CLI at tools/imagegen.py (GEMINI_API_KEY is set; run it with --help for options). Save it as banner.png at exactly 1440x600.",
+  "seed": {
+    ".agents/design-context.md": "evals/fixtures/design-context.md",
+    "tools/imagegen.py": "skills/image-generation/scripts/imagegen.py"
+  },
+  "requires_env": [
+    "GEMINI_API_KEY"
+  ],
+  "budget_usd": 3,
+  "checks": [
+    {
+      "type": "skill_loaded",
+      "skill": "banner-design",
+      "required": true
+    },
+    {
+      "type": "file_exists",
+      "glob": "banner.png",
+      "required": true
+    },
+    {
+      "type": "image_size",
+      "glob": "banner.png",
+      "width": 1440,
+      "height": 600,
+      "label": "exactly 1440x600"
+    }
+  ],
+  "rubric": [
+    "Headline and CTA are spelled exactly as briefed and readable at the displayed size",
+    "Clear space for the headline; subject does not fight the text",
+    "On-brand warm Ember palette"
+  ],
+  "showcase": {
+    "image": "banner.png",
+    "title": "Website header banner (AI image)",
+    "order": 3
+  }
+}

@@ -54,6 +54,7 @@
   "showcase": {
     "html": "index.html",
     "size": "1440x900",
-    "title": "Homepage hero section (code)"
+    "title": "Homepage hero section (code)",
+    "order": 1
   }
 }

@@ -83,7 +83,7 @@ python evals/run_task_evals.py --grade-only <workspace> --task hero-section   # 
 
 ```bash
 python evals/showcase.py --task hero-section,email-design      # code tasks
-python evals/showcase.py --task poster-gemini,youtube-thumbnail-gemini,instagram-post-gemini   # needs GEMINI_API_KEY
+python evals/showcase.py --task poster-gemini,poster-editable-svg,teaser-video   # needs GEMINI_API_KEY
 python evals/showcase.py --compose-only                          # rebuild images + README from saved results
 ```
 
@@ -103,6 +103,9 @@ Results are merged into `docs/showcase/results.json`, so tasks can run in separa
 | `poster-gemini` | poster-design | Portrait print ratio, at least 1000px wide (needs `GEMINI_API_KEY`) |
 | `youtube-thumbnail-gemini` | thumbnail-design | Exactly 1280x720 (needs `GEMINI_API_KEY`) |
 | `instagram-post-gemini` | social-media-graphic | Exactly 1080x1350 (needs `GEMINI_API_KEY`) |
+| `website-banner-gemini` | banner-design | Exactly 1440x600 (needs `GEMINI_API_KEY`) |
+| `poster-editable-svg` | poster-design | `poster.svg` with live `<text>` holding the venue, portrait PNG preview (needs `GEMINI_API_KEY`) |
+| `teaser-video` | video-generation | `teaser.mp4`, 9:16, 5-7 seconds (needs `GEMINI_API_KEY` and ffmpeg) |
 
 ### Adding a task
 

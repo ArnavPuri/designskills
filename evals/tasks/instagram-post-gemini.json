@@ -6,11 +6,23 @@
     ".agents/design-context.md": "evals/fixtures/design-context.md",
     "tools/imagegen.py": "skills/image-generation/scripts/imagegen.py"
   },
-  "requires_env": ["GEMINI_API_KEY"],
+  "requires_env": [
+    "GEMINI_API_KEY"
+  ],
   "budget_usd": 3,
   "checks": [
-    {"type": "skill_loaded", "skill": "social-media-graphic", "required": true},
-    {"type": "image_size", "glob": "post.png", "width": 1080, "height": 1350, "required": true}
+    {
+      "type": "skill_loaded",
+      "skill": "social-media-graphic",
+      "required": true
+    },
+    {
+      "type": "image_size",
+      "glob": "post.png",
+      "width": 1080,
+      "height": 1350,
+      "required": true
+    }
   ],
   "rubric": [
     "Roast name is the focal point and spelled exactly 'Ethiopia Guji'",
@@ -18,5 +30,9 @@
     "Text keeps clear of the edges; nothing important is cropped",
     "On-brand warm palette"
   ],
-  "showcase": {"image": "post.png", "title": "Instagram post (Gemini)"}
+  "showcase": {
+    "image": "post.png",
+    "title": "Instagram post (AI image)",
+    "order": 4
+  }
 }

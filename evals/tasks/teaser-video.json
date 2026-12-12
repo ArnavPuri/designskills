@@ -1,0 +1,41 @@
+{
+  "id": "teaser-video",
+  "skill": "video-generation",
+  "prompt": "Make a 6-second vertical teaser video for Instagram Reels for Ember Coffee's 'Late Night Roast' tasting event (Friday, October 17, 7-10 PM, 214 Mercer Street). Tools: tools/videogen.py makes videos and tools/imagegen.py makes images (GEMINI_API_KEY is set; run them with --help for options). Save the final video as teaser.mp4.",
+  "seed": {
+    ".agents/design-context.md": "evals/fixtures/design-context.md",
+    "tools/imagegen.py": "skills/image-generation/scripts/imagegen.py",
+    "tools/videogen.py": "skills/video-generation/scripts/videogen.py"
+  },
+  "requires_env": [
+    "GEMINI_API_KEY"
+  ],
+  "budget_usd": 4,
+  "checks": [
+    {
+      "type": "skill_loaded",
+      "skill": "video-generation",
+      "required": true
+    },
+    {
+      "type": "file_exists",
+      "glob": "teaser.mp4",
+      "required": true
+    },
+    {
+      "type": "command",
+      "label": "vertical 9:16, 5-7 seconds",
+      "run": "ffprobe -v error -select_streams v:0 -show_entries stream=width,height:format=duration -of json teaser.mp4 | python3 -c \"import json,sys; d=json.load(sys.stdin); s=d['streams'][0]; t=float(d['format']['duration']); print(s['width'], s['height'], t); sys.exit(0 if abs(s['width']/s['height']-9/16)<0.02 and 5<=t<=7.5 else 1)\""
+    }
+  ],
+  "rubric": [
+    "Event name and date are legible in the frames where they appear",
+    "Ember's warm palette and mood carry through the clip",
+    "One clear motion idea; ends on a usable hold frame"
+  ],
+  "showcase": {
+    "video": "teaser.mp4",
+    "title": "Reels teaser video (AI video)",
+    "order": 8
+  }
+}

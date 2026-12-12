@@ -69,6 +69,7 @@
     "html": "welcome-email.html",
     "width": 720,
     "max_height": 1600,
-    "title": "Welcome email (code)"
+    "title": "Welcome email (code)",
+    "order": 2
   }
 }
